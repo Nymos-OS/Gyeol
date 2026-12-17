@@ -8,7 +8,9 @@ from .config import EMBED_MODEL
 
 @lru_cache
 def _model() -> SentenceTransformer:
-    return SentenceTransformer(EMBED_MODEL)
+    model = SentenceTransformer(EMBED_MODEL)
+    model.max_seq_length = 512  # 리뷰가 길어도 속도가 너무 느려지지 않게
+    return model
 
 
 def _prefix(kind: str) -> str:
@@ -18,7 +20,7 @@ def _prefix(kind: str) -> str:
 def embed_passages(texts: list[str]) -> list[list[float]]:
     p = _prefix("passage")
     return _model().encode([p + t for t in texts], normalize_embeddings=True,
-                           batch_size=32, show_progress_bar=True).tolist()
+                           batch_size=16, show_progress_bar=True).tolist()
 
 
 def embed_query(text: str) -> list[float]:

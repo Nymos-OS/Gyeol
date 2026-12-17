@@ -15,8 +15,8 @@ TMDB API ──collect──▶ data/movies.jsonl ──build_index──▶ Chr
 
 | 영역 | 기술 |
 |---|---|
-| 데이터 | TMDB API (한국어 줄거리, 장르, 키워드) |
-| 임베딩 | sentence-transformers, `intfloat/multilingual-e5-small` (교체 가능: `BAAI/bge-m3`) |
+| 데이터 | TMDB API (한국어 줄거리, 장르, 키워드, 관객 리뷰) |
+| 임베딩 | sentence-transformers, `BAAI/bge-m3` (가벼운 대안: `intfloat/multilingual-e5-small`) |
 | 벡터 DB | Chroma (코사인 거리) |
 | 백엔드 | FastAPI |
 | 프론트엔드 | Next.js (App Router) |
@@ -33,7 +33,7 @@ cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m scripts.collect        # 영화 수집 (기본 50페이지 ≈ 1,000편)
+python -m scripts.collect        # 영화 수집 (기본 200페이지 ≈ 4,000편)
 python -m scripts.build_index    # 임베딩 + 벡터 DB 적재
 python -m scripts.search_cli "비 오는 날 잔잔한 영화"   # 터미널에서 확인
 uvicorn app.main:app --reload    # http://localhost:8000/docs

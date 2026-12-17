@@ -39,9 +39,14 @@ class TMDB:
 
     def movie(self, movie_id: int) -> dict:
         ko = self._get(f"/movie/{movie_id}", language="ko-KR", append_to_response="keywords")
-        overview = ko.get("overview") or ""
-        if not overview:  # 한국어 줄거리가 없으면 영어로 대체
-            overview = self._get(f"/movie/{movie_id}", language="en-US").get("overview", "")
+        # 영어 정보와 리뷰를 한 번에 받는다. 리뷰는 대부분 영어지만
+        # "잔잔하다", "여운이 남는다" 같은 분위기 표현이 줄거리보다 훨씬 많이 들어 있다.
+        en = self._get(f"/movie/{movie_id}", language="en-US", append_to_response="reviews")
+        overview = ko.get("overview") or en.get("overview", "")
+        reviews = [
+            r["content"].replace("\r", " ").replace("\n", " ")[:600]
+            for r in en.get("reviews", {}).get("results", [])[:3]
+        ]
         return {
             "id": ko["id"],
             "title": ko.get("title", ""),
@@ -51,7 +56,9 @@ class TMDB:
             "genres": [g["name"] for g in ko.get("genres", [])],
             "keywords": [k["name"] for k in ko.get("keywords", {}).get("keywords", [])],
             "overview": overview,
-            "tagline": ko.get("tagline", ""),
+            "overview_en": en.get("overview", ""),
+            "tagline": ko.get("tagline", "") or en.get("tagline", ""),
+            "reviews": reviews,
             "poster_path": ko.get("poster_path") or "",
             "vote_average": ko.get("vote_average", 0),
         }

@@ -11,3 +11,8 @@ def test_to_document_includes_core_fields():
     assert "장르: 드라마" in doc
     assert "사계절" in doc
     assert "cooking" in doc
+
+
+def test_to_document_includes_reviews():
+    doc = to_document({"title": "패터슨", "year": "2016", "reviews": ["quiet, gentle and poetic"]})
+    assert "Reviews: quiet, gentle and poetic" in doc

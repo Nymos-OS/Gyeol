@@ -13,5 +13,5 @@ CHROMA_DIR = DATA_DIR / "chroma"
 COLLECTION = "movies"
 
 TMDB_TOKEN = os.getenv("TMDB_TOKEN", "")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
-COLLECT_PAGES = int(os.getenv("COLLECT_PAGES", "50"))
+EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
+COLLECT_PAGES = int(os.getenv("COLLECT_PAGES", "200"))
