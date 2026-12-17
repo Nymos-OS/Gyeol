@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+data/*.jsonl
+data/chroma/
+node_modules/
+.next/
