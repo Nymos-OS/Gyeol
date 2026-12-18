@@ -47,13 +47,32 @@ npm install
 npm run dev                      # http://localhost:3000
 ```
 
+## 평가
+
+`eval/queries.json` 에 분위기 질문 25개와 각 질문의 정답 영화, 기대 장르, 나오면 안 되는 장르를 적어 두었습니다.
+검색 방식 세 가지를 같은 질문으로 비교합니다.
+
+| 방식 | 설명 |
+|---|---|
+| baseline | 질문 문장을 그대로 임베딩 |
+| expand | 분위기 단어를 해석해 영어 분위기 표현을 덧붙임 |
+| mood | expand + 장르 가산점/감점으로 재정렬 |
+
+```bash
+cd backend
+python -m scripts.evaluate --details   # 결과는 eval/results.md
+```
+
+지표: Hit@10, Recall@10, MRR@10 (정답 영화 기준), 장르 일치율, 금지 장르 비율.
+
 ## 로드맵
 - [x] TMDB 수집, 임베딩, 벡터 검색 API, 검색 화면
 - [ ] 수집 규모 확대 (1만 편) 와 모델 비교 (e5-small vs bge-m3)
 - [x] 분위기 사전으로 검색어 해석 + 장르 재정렬 (`backend/cinemood/mood.py`)
 - [ ] 하이브리드 검색 (BM25 키워드 + 벡터)
 - [ ] LLM 으로 질문 해석 (분위기 / 장르 / 연도 조건 분리) 과 재정렬, "추천 이유" 생성
-- [ ] 평가셋 (질문 30개) 으로 Recall@10, nDCG 측정 후 결과 표 추가
+- [x] 평가셋 (질문 25개) 과 자동 채점 스크립트
+- [ ] 평가 결과 표를 README 에 추가
 - [ ] pgvector 로 이전, 배포 (Vercel + Render)
 
 ## 데이터 출처
