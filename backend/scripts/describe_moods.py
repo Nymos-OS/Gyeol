@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import anthropic
 
-from cinemood.config import LLM_MODEL, MOODS_PATH, MOVIES_PATH
+from gyeol.config import LLM_MODEL, MOODS_PATH, MOVIES_PATH
 
 # 100만 토큰당 달러 (입력, 출력). 비용 추정용
 PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50)}

@@ -1,4 +1,4 @@
-from cinemood.metrics import norm, score_query
+from gyeol.metrics import norm, score_query
 
 
 def _m(title, genres, original=""):

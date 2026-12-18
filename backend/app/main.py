@@ -2,11 +2,11 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from cinemood.present import present
-from cinemood.search import mood_search
-from cinemood.store import collection
+from gyeol.present import present
+from gyeol.search import mood_search
+from gyeol.store import collection
 
-app = FastAPI(title="cinemood", description="분위기를 문장으로 적으면 어울리는 영화를 찾아주는 API")
+app = FastAPI(title="결 (gyeol)", description="분위기를 문장으로 적으면 어울리는 영화를 찾아주는 API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
 
 _col = collection()

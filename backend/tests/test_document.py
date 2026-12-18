@@ -1,4 +1,4 @@
-from cinemood.document import to_document
+from gyeol.document import to_document
 
 
 def test_to_document_includes_core_fields():

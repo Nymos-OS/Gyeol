@@ -87,7 +87,7 @@ export default function Home() {
       )}
       <main className={data ? "has-results" : "landing"}>
         <header className="hero">
-          <p className="brand">cinemood</p>
+          <p className="brand">결 · gyeol</p>
           <h1>오늘은 어떤 분위기의 <br />영화가 보고 싶나요?</h1>
           <p className="sub">줄거리가 아니라 느낌으로 찾아드려요. 떠오르는 장면이나 기분을 문장으로 적어 보세요.</p>
         </header>
@@ -202,7 +202,7 @@ export default function Home() {
           {mode === "browser" ? "검색은 서버 없이 이 브라우저 안에서 실행돼요. " : ""}
           영화 정보와 포스터는 <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>에서 가져왔어요.
           This product uses the TMDB API but is not endorsed or certified by TMDB.
-          {" · "}<a href="https://github.com/Nymos-OS/cinemood" target="_blank" rel="noreferrer">GitHub</a>
+          {" · "}<a href="https://github.com/Nymos-OS/gyeol" target="_blank" rel="noreferrer">GitHub</a>
         </footer>
       </main>
     </>

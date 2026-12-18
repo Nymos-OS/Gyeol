@@ -1,6 +1,8 @@
-# 🎬 cinemood
+# 🎬 결 (gyeol)
 
-[![CI](https://github.com/Nymos-OS/cinemood/actions/workflows/ci.yml/badge.svg)](https://github.com/Nymos-OS/cinemood/actions/workflows/ci.yml)
+> 영화의 **결**이 맞는 영화를 찾아드려요.
+
+[![CI](https://github.com/Nymos-OS/gyeol/actions/workflows/ci.yml/badge.svg)](https://github.com/Nymos-OS/gyeol/actions/workflows/ci.yml)
 
 **🔗 데모: https://cinemood-ruddy.vercel.app** (서버 없이 브라우저에서 검색해요. 처음 접속 때 모델을 받느라 몇 초 걸려요)
 
@@ -86,7 +88,7 @@ python -m scripts.export_static    # frontend/public/index/ 에 내보내기
 
 ### Vercel 배포
 1. 내보낸 `frontend/public/index/` 를 커밋하고 푸시합니다.
-2. [Vercel](https://vercel.com) 에 GitHub 로 가입 → Add New Project → `cinemood` 선택
+2. [Vercel](https://vercel.com) 에 GitHub 로 가입 → Add New Project → `gyeol` 선택
 3. **Root Directory** 를 `frontend` 로 지정하고 Deploy. 환경 변수는 필요 없습니다.
 
 로컬에서 `frontend/.env.local` 에 `NEXT_PUBLIC_API_URL` 이 있으면 FastAPI 서버(bge-m3)로, 없으면 배포 사이트처럼 브라우저 안에서 검색합니다.
@@ -161,7 +163,7 @@ LLM 분위기 설명을 문서에 넣기 전과 후:
 ## 로드맵
 - [x] TMDB 수집, 임베딩, 벡터 검색 API, 검색 화면
 - [ ] 수집 규모 확대 (1만 편) 와 모델 비교 (e5-small vs bge-m3)
-- [x] 분위기 사전으로 검색어 해석 + 장르 재정렬 (`backend/cinemood/mood.py`)
+- [x] 분위기 사전으로 검색어 해석 + 장르 재정렬 (`backend/gyeol/mood.py`)
 - [ ] 하이브리드 검색 (BM25 키워드 + 벡터)
 - [x] LLM 으로 영화별 분위기 설명 생성 (`scripts/describe_moods.py`)
 - [x] 검색 화면: 해석된 분위기, 영화별 분위기 설명과 태그, 연도 필터

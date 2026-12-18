@@ -1,4 +1,4 @@
-from cinemood.present import parse_mood, present
+from gyeol.present import parse_mood, present
 
 
 def test_parse_mood():

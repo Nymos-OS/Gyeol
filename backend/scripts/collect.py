@@ -4,8 +4,8 @@
 """
 import json
 
-from cinemood.config import COLLECT_PAGES, DATA_DIR, MOVIES_PATH, TMDB_TOKEN
-from cinemood.tmdb import TMDB
+from gyeol.config import COLLECT_PAGES, DATA_DIR, MOVIES_PATH, TMDB_TOKEN
+from gyeol.tmdb import TMDB
 
 
 def main():

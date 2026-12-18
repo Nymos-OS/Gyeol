@@ -9,10 +9,10 @@ import argparse
 import json
 from datetime import date
 
-from cinemood.config import EMBED_MODEL, MOVIES_PATH, ROOT
-from cinemood.metrics import mean, norm, score_query
-from cinemood.search import MODES, candidates, finalize
-from cinemood.store import collection
+from gyeol.config import EMBED_MODEL, MOVIES_PATH, ROOT
+from gyeol.metrics import mean, norm, score_query
+from gyeol.search import MODES, candidates, finalize
+from gyeol.store import collection
 
 K = 10
 LABELS = {

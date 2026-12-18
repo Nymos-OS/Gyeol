@@ -1,4 +1,4 @@
-from cinemood.mood import interpret, rerank
+from gyeol.mood import interpret, rerank
 
 
 def test_calm_rainy_query_avoids_horror():

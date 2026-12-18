@@ -1,6 +1,6 @@
 import json
 
-from cinemood.mood import interpret, lexicon
+from gyeol.mood import interpret, lexicon
 
 
 def test_lexicon_is_json_and_matches_python_rules():

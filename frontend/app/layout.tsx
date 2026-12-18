@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "cinemood · 분위기로 영화 찾기",
+  title: "결 · 분위기로 영화 찾기",
   description: "보고 싶은 분위기를 문장으로 적으면 어울리는 영화를 찾아드려요.",
 };
 

@@ -1,5 +1,5 @@
 {
-  "name": "cinemood-web",
+  "name": "gyeol-web",
   "private": true,
   "scripts": {
     "dev": "next dev",

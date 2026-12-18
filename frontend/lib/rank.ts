@@ -1,5 +1,5 @@
 /**
- * 브라우저 검색의 순수 로직. backend/cinemood/{mood,search,prior}.py 와 같은 규칙이다.
+ * 브라우저 검색의 순수 로직. backend/gyeol/{mood,search,prior}.py 와 같은 규칙이다.
  * 규칙 값(분위기 사전, 가중치)은 export_static 이 만든 config.json 에서 읽는다.
  */
 import type { Interpreted, Movie, SearchOptions } from "./types";

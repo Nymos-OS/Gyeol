@@ -4,10 +4,10 @@
 """
 import json
 
-from cinemood.config import MOODS_PATH, MOVIES_PATH
-from cinemood.document import to_document
-from cinemood.embedder import embed_passages
-from cinemood.store import add_movies, collection
+from gyeol.config import MOODS_PATH, MOVIES_PATH
+from gyeol.document import to_document
+from gyeol.embedder import embed_passages
+from gyeol.store import add_movies, collection
 
 
 def main():

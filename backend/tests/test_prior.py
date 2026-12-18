@@ -1,8 +1,8 @@
 import json
 
-import cinemood.prior as P
-from cinemood.mood import interpret
-from cinemood.search import finalize
+import gyeol.prior as P
+from gyeol.mood import interpret
+from gyeol.search import finalize
 
 
 def test_prior_prefers_famous_well_rated(tmp_path, monkeypatch):

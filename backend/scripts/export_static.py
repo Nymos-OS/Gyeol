@@ -14,11 +14,11 @@ import json
 
 import numpy as np
 
-from cinemood.config import BROWSER_MODEL, EMBED_MODEL, POP_W, RATING_W, STATIC_DIR
-from cinemood.mood import POOL_SIZE, lexicon
-from cinemood.present import present
-from cinemood.prior import popularity
-from cinemood.store import collection
+from gyeol.config import BROWSER_MODEL, EMBED_MODEL, POP_W, RATING_W, STATIC_DIR
+from gyeol.mood import POOL_SIZE, lexicon
+from gyeol.present import present
+from gyeol.prior import popularity
+from gyeol.store import collection
 
 
 def main():
