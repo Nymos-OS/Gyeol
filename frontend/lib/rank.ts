@@ -164,8 +164,9 @@ function jaccard(a: Set<string>, b: Set<string>): number {
 
 /**
  * 결이 비슷한 영화. 벡터만 쓰면 줄거리·리뷰가 비슷한 영화(예: 유전 → 기생충)가 섞여서
- * 분위기 태그와 장르가 겹치는 정도를 함께 본다. 영화를 두 편 주면 '섞기': 두 영화 모두와
- * 가까운 영화를 찾도록 두 유사도 중 낮은 쪽을 쓴다.
+ * 분위기 태그와 장르가 겹치는 정도를 함께 본다.
+ * 영화를 두 편 주면 '섞기': 영화마다 점수를 따로 매기고 낮은 쪽을 써서 두 영화 모두와 가까운 영화를 찾는다.
+ * 그래도 한쪽(예: 공포)으로 쏠리기 쉬워서, 밝기·긴장감 축에서 두 영화의 중간에 있는 영화에 가산점을 준다.
  */
 export function similar(
   seeds: number[],
@@ -175,20 +176,27 @@ export function similar(
   opts: SearchOptions,
   extras: Extras | null = null,
 ): Movie[] {
-  const perSeed = seeds.map((s) => zscore(similarities(movieVector(vectors, dim, s), vectors, dim)));
-  const seedStems = seeds.map((s) => stems(movies[s]));
-  const seedGenres = seeds.map((s) => new Set(movies[s].genres));
+  const perSeed = seeds.map((s) => ({
+    z: zscore(similarities(movieVector(vectors, dim, s), vectors, dim)),
+    stems: stems(movies[s]),
+    genres: new Set(movies[s].genres),
+  }));
+  const mid = extras && seeds.length > 1
+    ? {
+      bright: seeds.reduce((a, s) => a + extras.axes.bright[s], 0) / seeds.length,
+      tense: seeds.reduce((a, s) => a + extras.axes.tense[s], 0) / seeds.length,
+    }
+    : null;
   const skip = new Set(seeds);
   const scored: Movie[] = [];
   for (let i = 0; i < movies.length; i++) {
     const m = movies[i];
     if (skip.has(i) || !passesYear(m, opts)) continue;
-    const sim = Math.min(...perSeed.map((z) => z[i]));
     const st = stems(m);
-    const tag = seedStems.reduce((a, s) => a + jaccard(s, st), 0) / seeds.length;
     const g = new Set(m.genres);
-    const genre = seedGenres.reduce((a, s) => a + jaccard(s, g), 0) / seeds.length;
-    const score = 0.1 * sim + 0.1 * tag + 0.05 * genre + 0.03 * (m.popularity ?? 0) + axisBonus(i, extras, opts);
+    let score = Math.min(...perSeed.map((p) => 0.1 * p.z[i] + 0.1 * jaccard(p.stems, st) + 0.05 * jaccard(p.genres, g)));
+    if (mid && extras) score -= 0.04 * (Math.abs(extras.axes.bright[i] - mid.bright) + Math.abs(extras.axes.tense[i] - mid.tense));
+    score += 0.03 * (m.popularity ?? 0) + axisBonus(i, extras, opts);
     scored.push({ ...m, score });
   }
   scored.sort((a, b) => b.score - a.score);
