@@ -35,3 +35,25 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run build
+
+  # 같은 순위 규칙이 파이썬(gyeol/mood.py)과 브라우저(lib/rank.ts)에 따로 있어서,
+  # 배포 색인으로 둘의 순위가 같은지 확인한다. config.json 을 다시 안 내보낸 경우도 여기서 걸린다.
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install numpy python-dotenv
+      - run: python -m scripts.parity_dump > ../parity.json
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run parity -- ../parity.json
+        working-directory: frontend

@@ -96,6 +96,7 @@ python -m scripts.export_extras    # 슬라이더 축 + 분위기 지도 좌표 
 ```
 
 분위기 사전(`gyeol/mood.py`)만 고쳤을 때는 색인을 다시 만들 필요 없이 `python -m scripts.export_static --rules-only` 로 `config.json` 만 갱신하면 됩니다.
+같은 순위 규칙이 파이썬과 TypeScript 에 따로 있어서, CI 의 `parity` 작업이 배포 색인으로 두 쪽 순위가 똑같은지 매번 확인합니다 (`config.json` 갱신을 잊어도 여기서 걸려요).
 
 ### Vercel 배포
 1. 내보낸 `frontend/public/index/` 를 커밋하고 푸시합니다.

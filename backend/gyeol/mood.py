@@ -148,7 +148,7 @@ def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
         if any(c in text for c in it.conflicts):
             adj -= TAG_PENALTY
         m["similarity"] = m["score"]
-        m["score"] = round(m["score"] + adj, 4)
+        m["score"] = m["score"] + adj  # 반올림하지 않음: 브라우저(rank.ts)와 순위가 똑같아야 해서
     return sorted(movies, key=lambda m: m["score"], reverse=True)
 
 

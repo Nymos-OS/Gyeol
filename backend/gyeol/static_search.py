@@ -65,18 +65,26 @@ def load_index():
 
 def static_search(q: str, k: int = 10, year_from: int | None = None, year_to: int | None = None,
                   rating_w: float | None = None, pop_w: float | None = None, use_rules: bool = True) -> list[dict]:
-    cfg, movies, vectors = load_index()
+    _, _, vectors = load_index()
+    it = interpret(q)
+    sims = vectors @ embed_query(it.query_text(q) if use_rules else q)
+    return rank_sims(sims, q, k, year_from, year_to, rating_w, pop_w, use_rules)
+
+
+def rank_sims(sims: np.ndarray, q: str, k: int = 10, year_from: int | None = None, year_to: int | None = None,
+              rating_w: float | None = None, pop_w: float | None = None, use_rules: bool = True) -> list[dict]:
+    """유사도가 주어졌을 때의 순위 매기기. frontend/lib/rank.ts 의 rank() 와 같은 규칙 (parity 테스트로 확인)."""
+    cfg, movies, _ = load_index()
     rating_w = cfg["rating_w"] if rating_w is None else rating_w
     pop_w = cfg["pop_w"] if pop_w is None else pop_w
     it = interpret(q)
-    sims = vectors @ embed_query(it.query_text(q) if use_rules else q)
     years = np.array([int(m["year"] or 0) for m in movies])
     ok = np.ones(len(movies), bool)
     if year_from:
         ok &= years >= year_from
     if year_to:
         ok &= years <= year_to
-    idx = [i for i in np.argsort(-sims) if ok[i]][: max(k, POOL_SIZE)]
+    idx = [i for i in np.argsort(-sims, kind="stable") if ok[i]][: max(k, POOL_SIZE)]
     cands = [dict(movies[i], score=float(sims[i])) for i in idx]
     if not use_rules:
         return cands[:k]

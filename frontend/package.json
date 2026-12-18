@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "parity": "tsx scripts/parity.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
@@ -15,6 +16,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.0"
   }
 }
