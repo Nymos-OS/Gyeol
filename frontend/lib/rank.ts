@@ -44,8 +44,11 @@ export function interpret(q: string, moods: MoodRule[], cfg?: Pick<IndexConfig, 
   const avoid = new Set<string>();
   const hints = new Set<string>();
   const conflicts = new Set<string>();
+  // 더 긴 트리거 안에 들어 있는 짧은 트리거는 무시한다 ("시간 여행"의 "여행"이 여행 분위기로 잡히지 않게)
+  const present = moods.flatMap((m) => m.triggers.filter((t) => q.includes(t)));
+  const covered = new Set(present.filter((t) => present.some((o) => o !== t && o.includes(t))));
   for (const mood of moods) {
-    const hit = mood.triggers.find((t) => q.includes(t));
+    const hit = mood.triggers.find((t) => q.includes(t) && !covered.has(t));
     if (!hit) continue;
     const label = mood.labels?.[hit] ?? hit;
     if (!it.matched.includes(label)) it.matched.push(label);
