@@ -11,6 +11,7 @@ export type MoodRule = {
   avoid: string[];
   hints?: string[];
   conflicts?: string[];
+  labels?: Record<string, string>; // 화면용 이름 ("외로" -> "외로움")
 };
 
 export type IndexConfig = {
@@ -39,7 +40,8 @@ export function interpret(q: string, moods: MoodRule[]): Interpretation {
   for (const mood of moods) {
     const hit = mood.triggers.find((t) => q.includes(t));
     if (!hit) continue;
-    it.matched.push(hit);
+    const label = mood.labels?.[hit] ?? hit;
+    if (!it.matched.includes(label)) it.matched.push(label);
     if (mood.expand) it.expand.push(mood.expand);
     mood.prefer.forEach((g) => prefer.add(g));
     mood.avoid.forEach((g) => avoid.add(g));

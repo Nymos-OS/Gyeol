@@ -28,7 +28,7 @@ MOODS = [
          ("드라마", "로맨스", "가족", "음악"), CALM_AVOID,
          ("잔잔", "차분", "느긋", "고요", "따뜻", "포근", "서정", "평온"),
          DARK + ("긴장", "강렬", "숨 가쁜", "박진감")),
-    Mood(("비 오는", "비오는", "우울", "쓸쓸", "외로", "센치", "울적"),
+    Mood(("비 오는", "비오는", "우울", "쓸쓸", "외로", "외롭", "센치", "울적"),
          "melancholic, rainy day, lonely, bittersweet, nostalgic, wistful",
          ("드라마", "로맨스"), ("공포",),
          ("쓸쓸", "촉촉", "먹먹", "우울", "외로", "서정", "아련", "비 오는"),
@@ -71,6 +71,22 @@ MOODS = [
 ]
 
 
+# 화면에 "이렇게 이해했어요"로 보여줄 이름. 트리거는 어간("외로", "무서")이라 그대로 보이면 어색하다.
+LABELS = {
+    "잔잔": "잔잔함", "차분": "차분함", "조용": "고요함", "힐링": "힐링", "편안": "편안함", "포근": "포근함", "따뜻": "따뜻함",
+    "비 오는": "비 오는 날", "비오는": "비 오는 날", "우울": "우울함", "쓸쓸": "쓸쓸함", "외로": "외로움", "외롭": "외로움", "센치": "센치함", "울적": "울적함",
+    "혼자": "혼자", "감동": "감동", "뭉클": "뭉클함", "여운": "여운",
+    "눈물": "눈물", "울고": "눈물", "울컥": "눈물", "슬픈": "슬픔", "펑펑": "눈물", "오열": "눈물",
+    "웃긴": "웃음", "웃으": "웃음", "가벼운": "가벼움", "유쾌": "유쾌함", "재밌": "재미", "코믹": "코미디",
+    "설레": "설렘", "로맨틱": "로맨스", "사랑": "사랑", "연애": "연애", "데이트": "데이트",
+    "여행": "여행", "떠나고": "여행", "풍경": "풍경",
+    "몽환": "몽환", "새벽": "새벽", "신비": "신비로움", "꿈같": "꿈",
+    "무서": "공포", "무섭": "공포", "공포": "공포", "소름": "소름", "오싹": "오싹함",
+    "긴장": "긴장감", "스릴": "스릴", "반전": "반전", "추리": "추리",
+    "신나": "신남", "통쾌": "통쾌함", "화끈": "화끈함", "액션": "액션",
+}
+
+
 @dataclass
 class Interpretation:
     matched: list[str] = field(default_factory=list)
@@ -89,7 +105,9 @@ def interpret(q: str) -> Interpretation:
     for mood in MOODS:
         hit = next((t for t in mood.triggers if t in q), None)
         if hit:
-            it.matched.append(hit)
+            label = LABELS.get(hit, hit)
+            if label not in it.matched:
+                it.matched.append(label)
             if mood.expand:
                 it.expand.append(mood.expand)
             it.prefer.update(mood.prefer)
@@ -139,7 +157,8 @@ def lexicon() -> dict:
     return {
         "moods": [{"triggers": list(m.triggers), "expand": m.expand,
                    "prefer": list(m.prefer), "avoid": list(m.avoid),
-                   "hints": list(m.hints), "conflicts": list(m.conflicts)} for m in MOODS],
+                   "hints": list(m.hints), "conflicts": list(m.conflicts),
+                   "labels": {t: LABELS[t] for t in m.triggers if t in LABELS}} for m in MOODS],
         "prefer_bonus": PREFER_BONUS,
         "avoid_penalty": AVOID_PENALTY,
         "tag_bonus": TAG_BONUS,

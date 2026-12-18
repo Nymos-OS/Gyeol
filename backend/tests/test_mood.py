@@ -3,7 +3,7 @@ from gyeol.mood import interpret, rerank
 
 def test_calm_rainy_query_avoids_horror():
     it = interpret("비 오는 날 혼자 보기 좋은 잔잔한 영화")
-    assert {"비 오는", "혼자", "잔잔"} <= set(it.matched)
+    assert {"비 오는 날", "혼자", "잔잔함"} <= set(it.matched)
     assert "공포" in it.avoid and "드라마" in it.prefer
     assert "calm" in it.query_text("q")
 
@@ -48,3 +48,7 @@ def test_crying_query_prefers_sad_over_merely_warm():
     sad = {"title": "sad", "genres": ["드라마"], "score": 0.85, "mood_tags": ["먹먹한", "눈물나는"]}
     warm = {"title": "warm", "genres": ["애니메이션"], "score": 0.86, "mood_tags": ["밝은", "경쾌한", "따뜻한"]}
     assert [m["title"] for m in rerank([warm, sad], it)] == ["sad", "warm"]
+
+
+def test_labels_are_nouns():
+    assert interpret("외롭고 무서운 영화").matched == ["외로움", "공포"]
