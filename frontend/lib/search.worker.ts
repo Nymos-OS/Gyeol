@@ -110,7 +110,7 @@ self.onmessage = async (e: MessageEvent) => {
     if (req.type === "search") {
       const q = req.q ?? "";
       const it = interpret(q, index.cfg.moods, index.cfg);
-      const out = await extractor(`query: ${queryText(q, it)}`, { pooling: "mean", normalize: true });
+      const out = await extractor(`query: ${index.cfg.expand_query === false ? q : queryText(q, it)}`, { pooling: "mean", normalize: true });
       const sims = similarities(out.data as Float32Array, index.vectors, index.cfg.dim);
       const lex = index.lexical.scores(q);
       const results = rank(sims, index.movies, it, index.cfg, req.opts ?? { k: 12 }, index.extras, lex);

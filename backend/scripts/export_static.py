@@ -69,7 +69,7 @@ def refresh_config():
     """분위기 규칙만 바꿨을 때: 영화·벡터는 그대로 두고 config.json 의 규칙만 갱신 (Chroma 필요 없음)."""
     path = STATIC_DIR / "config.json"
     old = json.loads(path.read_text(encoding="utf-8"))
-    keep = {k: old[k] for k in ("model", "dim", "count", "rating_w", "pop_w")}
+    keep = {k: old[k] for k in ("model", "dim", "count", "rating_w", "pop_w", "sim_std", "expand_query") if k in old}
     config = {**keep, "pool": POOL_SIZE, **lexicon()}
     path.write_text(json.dumps(config, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{path} 규칙 갱신 (가중치 rating_w={keep['rating_w']}, pop_w={keep['pop_w']} 유지)")

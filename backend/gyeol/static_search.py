@@ -7,7 +7,9 @@
 torch 없이 onnxruntime 만으로 돌아서 가볍고, 색인을 다시 만들지 않고 규칙만 바꿔 가며 평가할 수 있다.
 """
 import json
+import os
 import urllib.request
+from pathlib import Path
 from functools import lru_cache
 
 import numpy as np
@@ -16,21 +18,26 @@ from .config import DATA_DIR, STATIC_DIR
 from .lexical import Lexical
 from .mood import LEXICAL_W, POOL_SIZE, interpret, rerank
 
-MODEL_DIR = DATA_DIR / "browser-model"
 MODEL_FILES = {
     "model_quantized.onnx": "onnx/model_quantized.onnx",
     "tokenizer.json": "tokenizer.json",
 }
 
 
-def _download_model():
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+def _model_dir() -> Path:
+    """config.json 의 model (Hugging Face 저장소)을 data/browser-model/<이름> 에 받아 둔다.
+    GYEOL_MODEL_DIR 를 주면 올리기 전 로컬 모델(예: data/e5-gyeol-onnx)로 평가할 수 있다."""
+    if os.getenv("GYEOL_MODEL_DIR"):
+        return Path(os.environ["GYEOL_MODEL_DIR"])
+    repo = json.loads((STATIC_DIR / "config.json").read_text(encoding="utf-8"))["model"]
+    d = DATA_DIR / "browser-model" / repo.replace("/", "__")
+    d.mkdir(parents=True, exist_ok=True)
     for name, remote in MODEL_FILES.items():
-        path = MODEL_DIR / name
+        path = d / name
         if not path.exists():
-            print(f"{name} 내려받는 중...")
-            url = f"https://huggingface.co/Xenova/multilingual-e5-small/resolve/main/{remote}"
-            urllib.request.urlretrieve(url, path)
+            print(f"{repo} {name} 내려받는 중...")
+            urllib.request.urlretrieve(f"https://huggingface.co/{repo}/resolve/main/{remote}", path)
+    return d
 
 
 @lru_cache
@@ -38,11 +45,12 @@ def _model():
     import onnxruntime as ort
     from tokenizers import Tokenizer
 
-    _download_model()
-    tok = Tokenizer.from_file(str(MODEL_DIR / "tokenizer.json"))
+    d = _model_dir()
+    tok = Tokenizer.from_file(str(d / "tokenizer.json"))
     if hasattr(tok, "compile"):  # tokenizers 1.x
         tok = tok.compile()
-    sess = ort.InferenceSession(str(MODEL_DIR / "model_quantized.onnx"))
+    onnx = d / "model_quantized.onnx"
+    sess = ort.InferenceSession(str(onnx if onnx.exists() else d / "onnx" / "model_quantized.onnx"))
     return tok, sess
 
 
@@ -71,9 +79,10 @@ def lexical() -> Lexical:
 
 def static_search(q: str, k: int = 10, year_from: int | None = None, year_to: int | None = None,
                   rating_w: float | None = None, pop_w: float | None = None, use_rules: bool = True) -> list[dict]:
-    _, _, vectors = load_index()
+    cfg, _, vectors = load_index()
     it = interpret(q)
-    sims = vectors @ embed_query(it.query_text(q) if use_rules else q)
+    expand = use_rules and cfg.get("expand_query", True)
+    sims = vectors @ embed_query(it.query_text(q) if expand else q)
     return rank_sims(sims, q, k, year_from, year_to, rating_w, pop_w, use_rules)
 
 
@@ -84,6 +93,10 @@ def rank_sims(sims: np.ndarray, q: str, k: int = 10, year_from: int | None = Non
     rating_w = cfg["rating_w"] if rating_w is None else rating_w
     pop_w = cfg["pop_w"] if pop_w is None else pop_w
     it = interpret(q)
+    if use_rules and cfg.get("sim_std"):
+        # 파인튜닝한 모델은 유사도가 넓게 퍼져서(표준편차 ~0.09) 규칙 가산점이 묻힌다.
+        # 질문마다 표준화해서 규칙을 맞춘 원래 모델의 분포 폭(sim_std)으로 맞춘다.
+        sims = (sims - sims.mean()) / (sims.std() or 1.0) * cfg["sim_std"]
     if use_rules and LEXICAL_W:
         sims = sims + LEXICAL_W * np.array(lexical().scores(q), dtype=np.float64)
     years = np.array([int(m["year"] or 0) for m in movies])

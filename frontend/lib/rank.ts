@@ -21,6 +21,8 @@ export type IndexConfig = {
   rating_w: number;
   pop_w: number;
   pool: number;
+  sim_std?: number; // 파인튜닝 모델: 질문마다 유사도를 이 폭으로 표준화
+  expand_query?: boolean; // false 면 영어 분위기 확장 없이 검색어 그대로 임베딩
   moods: MoodRule[];
   prefer_bonus: number;
   avoid_penalty: number;
@@ -132,7 +134,19 @@ export function rank(
   extras: Extras | null = null,
   lexical: Float32Array | null = null,
 ): Movie[] {
-  // 0) 줄거리 키워드 매칭 점수를 유사도에 더한다 (하이브리드 검색)
+  // 0) 파인튜닝한 모델은 유사도가 넓게 퍼져 있어서, 질문마다 표준화해 규칙을 맞춘 분포 폭(sim_std)으로 맞춘다
+  if (cfg.sim_std) {
+    const n = sims.length;
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += sims[i];
+    mean /= n;
+    let v = 0;
+    for (let i = 0; i < n; i++) v += (sims[i] - mean) ** 2;
+    const sd = Math.sqrt(v / n) || 1;
+    const target = cfg.sim_std;
+    sims = sims.map((s) => ((s - mean) / sd) * target);
+  }
+  // 0-1) 줄거리 키워드 매칭 점수를 유사도에 더한다 (하이브리드 검색)
   if (lexical && cfg.lexical_w) {
     const w = cfg.lexical_w;
     sims = sims.map((s, i) => s + w * lexical[i]);

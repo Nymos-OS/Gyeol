@@ -10,3 +10,4 @@ node_modules/
 frontend/out/
 data/browser-model/
 train/pending_batch.json
+data/e5-gyeol*/
