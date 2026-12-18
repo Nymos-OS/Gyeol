@@ -73,6 +73,7 @@ def interpret(q: str) -> Interpretation:
     return it
 
 
+POOL_SIZE = 100  # 재정렬 전에 벡터 검색으로 뽑는 후보 수
 PREFER_BONUS = 0.05
 AVOID_PENALTY = 0.15
 
@@ -88,3 +89,13 @@ def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
         m["similarity"] = m["score"]
         m["score"] = round(m["score"] + adj, 4)
     return sorted(movies, key=lambda m: m["score"], reverse=True)
+
+
+def lexicon() -> dict:
+    """브라우저 검색이 같은 규칙을 쓰도록 JSON 으로 내보낸다."""
+    return {
+        "moods": [{"triggers": list(m.triggers), "expand": m.expand,
+                   "prefer": list(m.prefer), "avoid": list(m.avoid)} for m in MOODS],
+        "prefer_bonus": PREFER_BONUS,
+        "avoid_penalty": AVOID_PENALTY,
+    }

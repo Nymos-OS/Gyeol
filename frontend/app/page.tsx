@@ -1,26 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
-type Movie = {
-  id: number;
-  title: string;
-  original_title?: string;
-  year: string;
-  genres: string[];
-  overview: string;
-  poster_path: string;
-  vote_average?: number;
-  mood: string;
-  mood_tags: string[];
-  score: number;
-};
-
-type Interpreted = { matched: string[]; prefer: string[]; avoid: string[] };
-
-type SearchResponse = { query: string; interpreted: Interpreted; results: Movie[] };
-
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { mode, search, warmUp } from "../lib/searchClient";
+import type { SearchResponse } from "../lib/types";
 
 const EXAMPLES = [
   "비 오는 날 혼자 보기 좋은 잔잔한 영화",
@@ -44,6 +27,16 @@ export default function Home() {
   const [data, setData] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [modelProgress, setModelProgress] = useState<number | null>(mode === "browser" ? 0 : null);
+
+  useEffect(
+    () =>
+      warmUp((e) => {
+        if (e.type === "progress") setModelProgress(e.progress);
+        if (e.type === "ready") setModelProgress(null);
+      }),
+    [],
+  );
 
   async function run(query: string, eraIndex = era) {
     const text = query.trim();
@@ -51,22 +44,12 @@ export default function Home() {
     setQ(text);
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ q: text, k: "12" });
     const { from, to } = ERAS[eraIndex];
-    if (from) params.set("year_from", String(from));
-    if (to) params.set("year_to", String(to));
     try {
-      const res = await fetch(`${API}/search?${params}`);
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.detail ?? `서버 오류 (${res.status})`);
-      setData(body);
+      setData(await search(text, { k: 12, yearFrom: from, yearTo: to }));
     } catch (e) {
       setData(null);
-      setError(
-        e instanceof TypeError
-          ? "API 서버에 연결할 수 없어요. 백엔드(uvicorn)가 켜져 있는지 확인해 주세요."
-          : (e as Error).message,
-      );
+      setError((e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -128,6 +111,12 @@ export default function Home() {
         <div className="interpreted"><span className="hint">분위기 단어를 찾지 못해 문장 의미만으로 검색했어요.</span></div>
       ))}
 
+      {modelProgress !== null && (
+        <p className="status">
+          브라우저에서 검색 모델을 준비하고 있어요{modelProgress > 0 ? ` (${Math.round(modelProgress)}%)` : ""}. 처음 한 번만 조금 걸려요.
+        </p>
+      )}
+
       {error && <p className="error">{error}</p>}
 
       {loading && !data && (
@@ -164,6 +153,7 @@ export default function Home() {
       )}
 
       <footer>
+        {mode === "browser" ? "검색은 서버 없이 이 브라우저 안에서 실행돼요. " : ""}
         영화 정보와 포스터는 <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a> 에서 가져왔어요.
         This product uses the TMDB API but is not endorsed or certified by TMDB.
       </footer>

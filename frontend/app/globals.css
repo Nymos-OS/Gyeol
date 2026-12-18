@@ -35,3 +35,4 @@ form button:disabled { opacity: .6; cursor: default; }
 footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: #666; font-size: .75rem; line-height: 1.6; }
 footer a { color: #888; }
 @media (max-width: 600px) { h1 { font-size: 1.8rem; } .grid { grid-template-columns: repeat(2, 1fr); gap: 18px 12px; } }
+.status { color: var(--muted); font-size: .85rem; margin: 0 0 16px; }

@@ -31,7 +31,8 @@ TMDB API ──collect──▶ data/movies.jsonl ──build_index──▶ Chr
 | 데이터 | TMDB API (한국어 줄거리, 장르, 키워드, 관객 리뷰) + Claude 로 만든 영화별 분위기 설명 |
 | 임베딩 | sentence-transformers, `BAAI/bge-m3` (가벼운 대안: `intfloat/multilingual-e5-small`) |
 | 벡터 DB | Chroma (코사인 거리) |
-| 백엔드 | FastAPI |
+| 백엔드 | FastAPI (로컬 개발, 평가용) |
+| 브라우저 검색 | Transformers.js (WASM) + Web Worker |
 | 프론트엔드 | Next.js (App Router) |
 
 ## 실행 방법
@@ -60,6 +61,33 @@ cp .env.local.example .env.local
 npm install
 npm run dev                      # http://localhost:3000
 ```
+
+## 배포: 서버 없이 브라우저에서 검색
+
+배포 사이트는 서버가 없습니다. 방문자 브라우저가 작은 임베딩 모델(`multilingual-e5-small`, 약 120MB, 처음 한 번만 받음)을
+[Transformers.js](https://huggingface.co/docs/transformers.js) 로 Web Worker 안에서 돌리고,
+미리 내보낸 영화 벡터(int8, 약 1.5MB)와 비교합니다. 분위기 해석과 재정렬 규칙은 파이썬과 같은 값을 `config.json` 으로 내보내 씁니다.
+그래서 **사용자가 늘어도 서버 비용과 LLM 토큰 비용이 0** 입니다. LLM 은 색인을 만들 때 한 번만 썼습니다.
+
+```
+[색인 만들 때, 내 PC]  movies + LLM 분위기 설명 ─▶ e5-small 임베딩 ─▶ frontend/public/index/ (정적 파일)
+[검색할 때, 방문자 브라우저]  질문 ─▶ 분위기 해석 ─▶ e5-small (WASM) ─▶ 코사인 유사도 ─▶ 장르·평점 재정렬
+```
+
+### 정적 색인 만들기 (PowerShell, backend 폴더)
+```powershell
+$env:EMBED_MODEL="intfloat/multilingual-e5-small"   # 이 창에서만 e5-small 사용
+python -m scripts.build_index      # e5-small 색인 (bge-m3 색인과 따로 저장돼요)
+python -m scripts.evaluate --sweep # bge-m3 와 품질 비교
+python -m scripts.export_static    # frontend/public/index/ 에 내보내기
+```
+
+### Vercel 배포
+1. 내보낸 `frontend/public/index/` 를 커밋하고 푸시합니다.
+2. [Vercel](https://vercel.com) 에 GitHub 로 가입 → Add New Project → `cinemood` 선택
+3. **Root Directory** 를 `frontend` 로 지정하고 Deploy. 환경 변수는 필요 없습니다.
+
+로컬에서 `frontend/.env.local` 에 `NEXT_PUBLIC_API_URL` 이 있으면 FastAPI 서버(bge-m3)로, 없으면 배포 사이트처럼 브라우저 안에서 검색합니다.
 
 ## 평가
 
@@ -106,6 +134,7 @@ LLM 분위기 설명을 문서에 넣기 전과 후:
 | 분위기 단어 사전 + 장르 재정렬 | 문장 전체를 임베딩하면 "혼자" 같은 구체적 단어가 "잔잔한" 보다 세게 작용해 '혼자 있다 습격당하는' 공포 영화가 올라왔다. 색인을 다시 만들지 않고 검색 단계에서 고칠 수 있다 |
 | LLM 은 색인 때 한 번만 사용 | 검색할 때마다 LLM 을 부르면 느리고 비싸다. 4,000편 설명 생성 비용은 약 $1 (Claude Haiku 5.5) |
 | 평가셋을 먼저 만들고 숫자로 비교 | "좋아 보인다" 대신 변경마다 Hit/Recall/MRR 로 효과를 확인했다. 가중치도 그리드 탐색으로 골랐다 |
+| 배포는 브라우저 안 검색 (e5-small) | bge-m3 서버는 메모리 4GB 가 필요해 무료 호스팅에 올릴 수 없다. 작은 모델을 브라우저에서 돌리면 운영 비용이 0 이고 사용자가 늘어도 걱정이 없다. 품질 차이는 평가로 측정했다 |
 | Chroma | 설치 없이 파일로 동작해 실험이 빠르다. `store.py` 만 바꾸면 pgvector 로 옮길 수 있게 감쌌다 |
 
 ## 한계와 배운 점
@@ -125,7 +154,7 @@ LLM 분위기 설명을 문서에 넣기 전과 후:
 - [ ] LLM 으로 질문 해석 (분위기 / 장르 / 연도 조건 분리) 과 재정렬, "추천 이유" 생성
 - [x] 평가셋 (질문 25개) 과 자동 채점 스크립트
 - [x] 평가 결과 표를 README 에 추가
-- [ ] pgvector 로 이전, 배포 (Vercel + Render)
+- [x] 서버 없는 정적 배포 (브라우저 내 임베딩 검색, Vercel)
 
 ## 데이터 출처
 This product uses the TMDB API but is not endorsed or certified by TMDB.

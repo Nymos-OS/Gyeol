@@ -8,12 +8,12 @@ mode 로 단계를 끄고 켤 수 있어서 평가(scripts/evaluate.py)에서 �
 """
 from .config import POP_W, RATING_W
 from .embedder import embed_query
-from .mood import Interpretation, interpret, rerank
+from .mood import POOL_SIZE, Interpretation, interpret, rerank
 from .prior import prior
 from .store import search
 
 MODES = ("baseline", "expand", "mood", "rated")
-POOL = 100
+POOL = POOL_SIZE
 
 
 def candidates(col, q: str, mode: str, k: int, where: dict | None = None):

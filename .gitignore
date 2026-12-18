@@ -7,3 +7,4 @@ data/chroma/
 node_modules/
 .next/
 *.tsbuildinfo
+frontend/out/
