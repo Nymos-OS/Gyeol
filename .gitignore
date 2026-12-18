@@ -9,3 +9,4 @@ node_modules/
 *.tsbuildinfo
 frontend/out/
 data/browser-model/
+train/pending_batch.json
