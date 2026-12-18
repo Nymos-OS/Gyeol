@@ -52,3 +52,9 @@ def test_crying_query_prefers_sad_over_merely_warm():
 
 def test_labels_are_nouns():
     assert interpret("외롭고 무서운 영화").matched == ["외로움", "공포"]
+
+
+def test_longer_trigger_wins_and_idioms():
+    assert interpret("시간 여행 이야기").matched == ["시간 여행"]
+    assert "인생" not in interpret("내 인생 영화가 될 만한 명작").matched
+    assert "이별" in interpret("헤어진 연인이 생각날 때 보는 영화").matched
