@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Nymos-OS/cinemood/actions/workflows/ci.yml/badge.svg)](https://github.com/Nymos-OS/cinemood/actions/workflows/ci.yml)
 
+**🔗 데모: https://cinemood-ruddy.vercel.app** (서버 없이 브라우저에서 검색해요. 처음 접속 때 모델을 받느라 몇 초 걸려요)
+
 > "비 오는 날 혼자 보기 좋은 잔잔한 영화"처럼 **분위기를 문장으로 적으면** 어울리는 영화를 찾아주는 시맨틱 검색 서비스
 
 영화마다 줄거리, 키워드, 관객 리뷰, 그리고 LLM 이 쓴 "보는 느낌" 설명을 다국어 문장 임베딩으로 벡터화하고,
