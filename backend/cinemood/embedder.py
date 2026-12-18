@@ -1,13 +1,13 @@
 """문장 임베딩. e5 계열은 query:/passage: 접두어가 필요하다."""
 from functools import lru_cache
 
-from sentence_transformers import SentenceTransformer
-
 from .config import EMBED_MODEL
 
 
 @lru_cache
-def _model() -> SentenceTransformer:
+def _model():
+    from sentence_transformers import SentenceTransformer  # 무거워서 필요할 때만 불러온다
+
     model = SentenceTransformer(EMBED_MODEL)
     model.max_seq_length = 512  # 리뷰가 길어도 속도가 너무 느려지지 않게
     return model

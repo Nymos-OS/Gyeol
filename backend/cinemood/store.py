@@ -1,12 +1,12 @@
 """Chroma 벡터 DB 래퍼. 나중에 pgvector 로 바꿀 때 이 파일만 고치면 된다."""
 import json
 
-import chromadb
-
 from .config import CHROMA_DIR, COLLECTION
 
 
 def collection(reset: bool = False):
+    import chromadb  # 테스트에서는 필요 없도록 지연 import
+
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
     if reset:
         try:

@@ -57,10 +57,11 @@ npm run dev                      # http://localhost:3000
 | baseline | 질문 문장을 그대로 임베딩 |
 | expand | 분위기 단어를 해석해 영어 분위기 표현을 덧붙임 |
 | mood | expand + 장르 가산점/감점으로 재정렬 |
+| rated | mood + 평점·인지도 가산점 (기본값) |
 
 ```bash
 cd backend
-python -m scripts.evaluate --details   # 결과는 eval/results.md
+python -m scripts.evaluate --details --sweep   # 결과는 eval/results.md
 ```
 
 지표: Hit@10, Recall@10, MRR@10 (정답 영화 기준), 장르 일치율, 금지 장르 비율.

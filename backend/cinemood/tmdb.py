@@ -61,4 +61,5 @@ class TMDB:
             "reviews": reviews,
             "poster_path": ko.get("poster_path") or "",
             "vote_average": ko.get("vote_average", 0),
+            "vote_count": ko.get("vote_count", 0),
         }
