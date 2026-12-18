@@ -2,8 +2,8 @@
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from cinemood.embedder import embed_query
-from cinemood.store import collection, search
+from cinemood.search import mood_search
+from cinemood.store import collection
 
 app = FastAPI(title="cinemood")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"])
@@ -29,4 +29,4 @@ def search_movies(
     if year_to:
         conds.append({"year": {"$lte": year_to}})
     where = None if not conds else conds[0] if len(conds) == 1 else {"$and": conds}
-    return {"query": q, "results": search(_col, embed_query(q), k=k, where=where)}
+    return mood_search(_col, q, k=k, where=where)
