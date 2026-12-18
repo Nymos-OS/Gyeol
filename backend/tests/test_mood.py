@@ -41,3 +41,10 @@ def test_hint_wins_over_conflict_when_both_asked():
     it = interpret("무섭지만 따뜻한 영화")
     assert "공포" not in it.conflicts or "공포" not in it.hints
     assert not (it.hints & it.conflicts)
+
+
+def test_crying_query_prefers_sad_over_merely_warm():
+    it = interpret("펑펑 울고 싶을 때 보는 감동 영화")
+    sad = {"title": "sad", "genres": ["드라마"], "score": 0.85, "mood_tags": ["먹먹한", "눈물나는"]}
+    warm = {"title": "warm", "genres": ["애니메이션"], "score": 0.86, "mood_tags": ["밝은", "경쾌한", "따뜻한"]}
+    assert [m["title"] for m in rerank([warm, sad], it)] == ["sad", "warm"]

@@ -34,11 +34,17 @@ MOODS = [
          ("쓸쓸", "촉촉", "먹먹", "우울", "외로", "서정", "아련", "비 오는"),
          ("섬뜩", "잔혹", "폭력", "공포")),
     Mood(("혼자",), "introspective, personal, solitude, self-reflection"),
-    Mood(("감동", "눈물", "울고", "뭉클", "여운"),
-         "moving, emotional, touching, tearjerker, lingering",
+    Mood(("감동", "뭉클", "여운"),
+         "moving, emotional, touching, lingering",
          ("드라마", "가족"), ("공포", "스릴러", "범죄", "액션"),
-         ("감동", "뭉클", "먹먹", "눈물", "따뜻", "애틋", "가슴 아픈", "울컥"),
+         ("감동", "뭉클", "먹먹", "애틋", "울컥", "여운"),
          DARK + ("소름",)),
+    # '울고 싶을 때'는 따뜻한 영화가 아니라 슬픈 영화를 찾는 것: 밝고 경쾌한 쪽은 감점
+    Mood(("눈물", "울고", "울컥", "슬픈", "펑펑", "오열"),
+         "sad, heartbreaking, tearjerker, grief, loss, bittersweet ending",
+         ("드라마", "로맨스"), ("공포", "스릴러", "범죄", "액션", "코미디"),
+         ("슬픔", "슬픈", "먹먹", "눈물", "애잔", "애틋", "비극", "가슴 아픈", "울컥", "절절", "상실", "애절", "비통"),
+         DARK + ("소름", "밝은", "경쾌", "유쾌", "코믹", "발랄", "흥겨", "장난")),
     Mood(("웃긴", "웃으", "가벼운", "유쾌", "재밌", "코믹"),
          "funny, lighthearted, feel-good, comedy",
          ("코미디", "애니메이션", "가족"), ("공포", "전쟁"),
@@ -95,10 +101,14 @@ def interpret(q: str) -> Interpretation:
     return it
 
 
-POOL_SIZE = 100  # 재정렬 전에 벡터 검색으로 뽑는 후보 수
+# 재정렬할 후보 수. 처음엔 유사도 상위 100편만 봤는데, 작은 임베딩 모델(e5-small)은
+# 유사도 차이가 아주 작아서(1위 0.91 ~ 100위 0.89) 진짜 정답이 1000위 밖에 있곤 했다.
+# 영화가 4,000편뿐이라 전부 재정렬해도 빠르다 (배포 색인 평가 Hit@10 0.64 -> 0.80).
+POOL_SIZE = 5000
 PREFER_BONUS = 0.05
 AVOID_PENALTY = 0.15
-TAG_BONUS = 0.04    # LLM 분위기 설명이 검색어 분위기와 맞을 때
+TAG_BONUS = 0.03    # LLM 분위기 설명·태그에 검색어 분위기 단어가 하나 들어 있을 때마다
+TAG_MAX_HITS = 2    # 최대 몇 개까지 더할지 ('먹먹한, 눈물나는' 처럼 여러 개 맞으면 더 위로)
 TAG_PENALTY = 0.10  # 정반대 느낌일 때 (예: 감동을 찾는데 '냉소적인, 불안한')
 
 
@@ -116,8 +126,7 @@ def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
         if genres & it.avoid:
             adj -= AVOID_PENALTY
         text = mood_text(m)
-        if any(h in text for h in it.hints):
-            adj += TAG_BONUS
+        adj += TAG_BONUS * min(sum(h in text for h in it.hints), TAG_MAX_HITS)
         if any(c in text for c in it.conflicts):
             adj -= TAG_PENALTY
         m["similarity"] = m["score"]
@@ -134,5 +143,6 @@ def lexicon() -> dict:
         "prefer_bonus": PREFER_BONUS,
         "avoid_penalty": AVOID_PENALTY,
         "tag_bonus": TAG_BONUS,
+        "tag_max_hits": TAG_MAX_HITS,
         "tag_penalty": TAG_PENALTY,
     }

@@ -4,7 +4,7 @@
  "count": 3999,
  "rating_w": 0.01,
  "pop_w": 0.08,
- "pool": 100,
+ "pool": 5000,
  "moods": [
   {
    "triggers": [
@@ -102,12 +102,10 @@
   {
    "triggers": [
     "감동",
-    "눈물",
-    "울고",
     "뭉클",
     "여운"
    ],
-   "expand": "moving, emotional, touching, tearjerker, lingering",
+   "expand": "moving, emotional, touching, lingering",
    "prefer": [
     "드라마",
     "가족"
@@ -122,11 +120,9 @@
     "감동",
     "뭉클",
     "먹먹",
-    "눈물",
-    "따뜻",
     "애틋",
-    "가슴 아픈",
-    "울컥"
+    "울컥",
+    "여운"
    ],
    "conflicts": [
     "섬뜩",
@@ -137,6 +133,60 @@
     "불안",
     "충격",
     "소름"
+   ]
+  },
+  {
+   "triggers": [
+    "눈물",
+    "울고",
+    "울컥",
+    "슬픈",
+    "펑펑",
+    "오열"
+   ],
+   "expand": "sad, heartbreaking, tearjerker, grief, loss, bittersweet ending",
+   "prefer": [
+    "드라마",
+    "로맨스"
+   ],
+   "avoid": [
+    "공포",
+    "스릴러",
+    "범죄",
+    "액션",
+    "코미디"
+   ],
+   "hints": [
+    "슬픔",
+    "슬픈",
+    "먹먹",
+    "눈물",
+    "애잔",
+    "애틋",
+    "비극",
+    "가슴 아픈",
+    "울컥",
+    "절절",
+    "상실",
+    "애절",
+    "비통"
+   ],
+   "conflicts": [
+    "섬뜩",
+    "잔혹",
+    "폭력",
+    "공포",
+    "냉소",
+    "불안",
+    "충격",
+    "소름",
+    "밝은",
+    "경쾌",
+    "유쾌",
+    "코믹",
+    "발랄",
+    "흥겨",
+    "장난"
    ]
   },
   {
@@ -332,6 +382,7 @@
  ],
  "prefer_bonus": 0.05,
  "avoid_penalty": 0.15,
- "tag_bonus": 0.04,
+ "tag_bonus": 0.03,
+ "tag_max_hits": 2,
  "tag_penalty": 0.1
 }

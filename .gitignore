@@ -8,3 +8,4 @@ node_modules/
 .next/
 *.tsbuildinfo
 frontend/out/
+data/browser-model/

@@ -24,6 +24,7 @@ export type IndexConfig = {
   prefer_bonus: number;
   avoid_penalty: number;
   tag_bonus?: number;
+  tag_max_hits?: number;
   tag_penalty?: number;
 };
 
@@ -78,7 +79,7 @@ export function rank(
   cfg: IndexConfig,
   opts: SearchOptions,
 ): Movie[] {
-  // 1) 연도 조건을 통과한 영화 중 유사도 상위 pool 편
+  // 1) 연도 조건을 통과한 영화 중 유사도 상위 pool 편 (지금은 pool 이 전체 편수보다 커서 전부)
   const idx: number[] = [];
   for (let i = 0; i < movies.length; i++) {
     const y = Number(movies[i].year) || 0;
@@ -99,7 +100,9 @@ export function rank(
     if (m.genres.some((g) => avoid.has(g))) score -= cfg.avoid_penalty;
     // LLM 이 쓴 분위기 설명·태그가 검색어 분위기와 맞는지
     const text = `${m.mood ?? ""} ${(m.mood_tags ?? []).join(" ")}`;
-    if (it.hints.some((h) => text.includes(h))) score += cfg.tag_bonus ?? 0;
+    // 맞는 단어가 여러 개면 더 많이 (예전 config.json 은 tag_max_hits 가 없어서 1개까지)
+    const hits = it.hints.filter((h) => text.includes(h)).length;
+    score += (cfg.tag_bonus ?? 0) * Math.min(hits, cfg.tag_max_hits ?? 1);
     if (it.conflicts.some((c) => text.includes(c))) score -= cfg.tag_penalty ?? 0;
     score += cfg.rating_w * ((m.vote_average || 6.5) - 6.5) + cfg.pop_w * (m.popularity ?? 0);
     return { ...m, score };

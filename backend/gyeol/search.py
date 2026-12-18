@@ -19,7 +19,7 @@ POOL = POOL_SIZE
 def candidates(col, q: str, mode: str, k: int, where: dict | None = None):
     """임베딩 검색까지만. 평가에서 가중치를 바꿔 가며 재정렬만 반복할 때 쓴다."""
     it = interpret(q) if mode != "baseline" else Interpretation()
-    n = k if mode in ("baseline", "expand") else max(k, POOL)
+    n = k if mode in ("baseline", "expand") else min(max(k, POOL), col.count())
     return it, search(col, embed_query(it.query_text(q)), k=n, where=where)
 
 
