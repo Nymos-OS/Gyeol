@@ -1,5 +1,5 @@
 {
- "model": "Xenova/multilingual-e5-small",
+ "model": "e5-gyeol",
  "dim": 384,
  "count": 3999,
  "rating_w": 0.01,
@@ -1122,5 +1122,8 @@
   "한국": "ko"
  },
  "country_bonus": 0.1,
- "tag_penalty": 0.1
+ "tag_penalty": 0.1,
+ "model_parts": 3,
+ "sim_std": 0.016,
+ "expand_query": false
 }

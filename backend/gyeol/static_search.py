@@ -8,6 +8,7 @@ torch 없이 onnxruntime 만으로 돌아서 가볍고, 색인을 다시 만들�
 """
 import json
 import os
+import shutil
 import urllib.request
 from pathlib import Path
 from functools import lru_cache
@@ -29,9 +30,18 @@ def _model_dir() -> Path:
     GYEOL_MODEL_DIR 를 주면 올리기 전 로컬 모델(예: data/e5-gyeol-onnx)로 평가할 수 있다."""
     if os.getenv("GYEOL_MODEL_DIR"):
         return Path(os.environ["GYEOL_MODEL_DIR"])
-    repo = json.loads((STATIC_DIR / "config.json").read_text(encoding="utf-8"))["model"]
+    cfg = json.loads((STATIC_DIR / "config.json").read_text(encoding="utf-8"))
+    repo = cfg["model"]
     d = DATA_DIR / "browser-model" / repo.replace("/", "__")
     d.mkdir(parents=True, exist_ok=True)
+    if cfg.get("model_parts"):  # 사이트에 조각으로 올린 자체 학습 모델 (frontend/public/models/<이름>)
+        src = STATIC_DIR.parent / "models" / repo
+        onnx = d / "model_quantized.onnx"
+        if not onnx.exists():
+            onnx.write_bytes(b"".join((src / "onnx" / f"model_quantized.onnx.part{i}").read_bytes()
+                                      for i in range(cfg["model_parts"])))
+        shutil.copy(src / "tokenizer.json", d / "tokenizer.json")
+        return d
     for name, remote in MODEL_FILES.items():
         path = d / name
         if not path.exists():

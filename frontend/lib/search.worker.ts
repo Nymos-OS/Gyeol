@@ -30,9 +30,48 @@ async function loadIndex(base: string): Promise<Index> {
   return { cfg, movies, vectors: new Int8Array(buf), extras, lexical: new Lexical(movies) };
 }
 
+/**
+ * 사이트에 함께 올린 자체 학습 모델(public/models/<이름>)을 쓰도록 설정한다.
+ * 모델 파일은 GitHub 파일 크기 제한 때문에 조각으로 나눠 올렸으니, 처음 한 번 조각을 받아 이어 붙여
+ * 브라우저 캐시에 넣어 두고 Transformers.js 가 그걸 읽게 한다.
+ */
+function useSiteModel(base: string, cfg: IndexConfig) {
+  const parts = cfg.model_parts ?? 0;
+  const onnxPath = `${cfg.model}/onnx/model_quantized.onnx`;
+  env.allowLocalModels = true;
+  env.allowRemoteModels = false;
+  env.localModelPath = `${base}/models/`;
+  const cachePromise = caches.open("gyeol-model").catch(() => null);
+  env.useCustomCache = true;
+  env.customCache = {
+    async match(key: string) {
+      const cache = await cachePromise;
+      const hit = await cache?.match(key);
+      if (hit || !key.endsWith(onnxPath)) return hit;
+      // 모델 조각을 순서대로 받아 이어 붙인다 (진행률은 받은 조각 수 기준)
+      const chunks: ArrayBuffer[] = [];
+      for (let i = 0; i < parts; i++) {
+        const r = await fetch(`${base}/models/${onnxPath}.part${i}`);
+        if (!r.ok) throw new Error(`모델 조각 ${i} 을 받지 못했어요 (${r.status})`);
+        chunks.push(await r.arrayBuffer());
+        post({ type: "progress", progress: ((i + 1) / parts) * 100 });
+      }
+      const blob = new Blob(chunks);
+      const res = new Response(blob, { headers: { "content-length": String(blob.size) } });
+      await cache?.put(key, res.clone()).catch(() => undefined);
+      return res;
+    },
+    async put(key: string, res: Response) {
+      const cache = await cachePromise;
+      await cache?.put(key, res).catch(() => undefined);
+    },
+  };
+}
+
 function init(base: string) {
   ready ??= (async () => {
     const index = await loadIndex(base);
+    if (index.cfg.model_parts) useSiteModel(base, index.cfg);
     const extractor = (await pipeline("feature-extraction", index.cfg.model, {
       dtype: "q8",
       progress_callback: (p: { status: string; progress?: number; file?: string }) => {

@@ -21,6 +21,7 @@ export type IndexConfig = {
   rating_w: number;
   pop_w: number;
   pool: number;
+  model_parts?: number; // 사이트에 조각으로 올린 자체 학습 모델이면 조각 수
   sim_std?: number; // 파인튜닝 모델: 질문마다 유사도를 이 폭으로 표준화
   expand_query?: boolean; // false 면 영어 분위기 확장 없이 검색어 그대로 임베딩
   moods: MoodRule[];

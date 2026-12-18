@@ -1,11 +1,13 @@
 """학습한 모델(data/e5-gyeol)을 브라우저용으로 내보내고, 영화 벡터를 그 모델로 다시 만든다.
 
 1. ONNX 로 변환 후 int8 양자화 → data/e5-gyeol-onnx/ (Transformers.js 가 읽는 폴더 구조)
-   이 폴더를 Hugging Face 모델 저장소에 올리면 브라우저가 거기서 받아 간다.
-2. frontend/public/index/vectors.bin 을 새 모델로 다시 계산하고 config.json 의 model 을 바꾼다.
+2. 사이트에 함께 올린다: frontend/public/models/<이름>/ . 모델 파일(118MB)은 GitHub 의 파일당 100MB 제한 때문에
+   40MB 조각으로 나눠 두고, 브라우저(search.worker.ts)가 조각을 받아 이어 붙인다. 외부 서비스 가입이 필요 없다.
+3. frontend/public/index/vectors.bin 을 새 모델로 다시 계산하고 config.json 의 model 을 바꾼다.
 
 실행 (backend 폴더에서):
-  python -m scripts.export_finetuned --repo 사용자명/e5-gyeol
+  python -m scripts.export_finetuned --name e5-gyeol
+모델을 바꿔 다시 올릴 땐 이름도 바꿔야(e5-gyeol-2 등) 방문자 브라우저 캐시에 남은 옛 모델을 안 쓴다.
 """
 import argparse
 import json
@@ -13,10 +15,11 @@ import shutil
 
 import numpy as np
 
-from gyeol.config import DATA_DIR, STATIC_DIR
+from gyeol.config import DATA_DIR, ROOT, STATIC_DIR
 from scripts.finetune import MAX_LEN, OUT_DIR, embed_movies, load_movies
 
 ONNX_DIR = DATA_DIR / "e5-gyeol-onnx"
+PART_BYTES = 40_000_000
 SIM_STD = 0.016  # 개발셋에서 고른 값 (0.008~0.035 를 비교)
 
 
@@ -58,7 +61,23 @@ def export_onnx():
     print(f"ONNX q8 저장: {ONNX_DIR} ({size:.0f}MB)")
 
 
-def export_vectors(repo: str):
+def publish(name: str) -> int:
+    """사이트의 public/models/<name>/ 에 설정 파일과 모델 조각을 둔다. 조각 수를 돌려준다."""
+    dest = ROOT / "frontend" / "public" / "models" / name
+    if dest.exists():
+        shutil.rmtree(dest)
+    (dest / "onnx").mkdir(parents=True)
+    for f in ("config.json", "tokenizer.json", "tokenizer_config.json"):
+        shutil.copy(ONNX_DIR / f, dest / f)
+    data = (ONNX_DIR / "onnx" / "model_quantized.onnx").read_bytes()
+    parts = (len(data) + PART_BYTES - 1) // PART_BYTES
+    for i in range(parts):
+        (dest / "onnx" / f"model_quantized.onnx.part{i}").write_bytes(data[i * PART_BYTES : (i + 1) * PART_BYTES])
+    print(f"{dest} 에 조각 {parts}개")
+    return parts
+
+
+def export_vectors(repo: str, parts: int):
     from sentence_transformers import SentenceTransformer
 
     model = SentenceTransformer(str(OUT_DIR))
@@ -69,6 +88,7 @@ def export_vectors(repo: str):
     (STATIC_DIR / "vectors.bin").write_bytes(q.tobytes())
     cfg = json.loads((STATIC_DIR / "config.json").read_text(encoding="utf-8"))
     cfg["model"] = repo
+    cfg["model_parts"] = parts
     cfg["sim_std"] = SIM_STD
     cfg["expand_query"] = False  # 학습한 모델은 한국어 검색어를 그대로 넣는 게 개발셋에서 더 나았다
     (STATIC_DIR / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -77,12 +97,12 @@ def export_vectors(repo: str):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", required=True, help="Hugging Face 모델 저장소 이름 (예: 사용자명/e5-gyeol)")
+    ap.add_argument("--name", default="e5-gyeol", help="사이트에 올릴 모델 이름 (public/models/<이름>)")
     ap.add_argument("--skip-onnx", action="store_true")
     args = ap.parse_args()
     if not args.skip_onnx:
         export_onnx()
-    export_vectors(args.repo)
+    export_vectors(args.name, publish(args.name))
 
 
 if __name__ == "__main__":
