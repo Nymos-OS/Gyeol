@@ -1,15 +1,37 @@
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
-main { max-width: 1100px; margin: 0 auto; padding: 48px 20px; }
-h1 { font-size: 2rem; margin: 0 0 8px; }
-.sub { color: #999; margin: 0 0 24px; }
+:root { --bg: #111; --panel: #1c1c1c; --line: #2c2c2c; --text: #eee; --muted: #999; --accent: #e5b35a; }
+body { margin: 0; font-family: "Pretendard", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+main { max-width: 1160px; margin: 0 auto; padding: 48px 20px 32px; }
+h1 { font-size: 2.2rem; margin: 0 0 8px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); margin: 0 0 24px; }
 form { display: flex; gap: 8px; }
-input { flex: 1; padding: 14px 16px; font-size: 1rem; border-radius: 10px; border: 1px solid #333; background: #1c1c1c; color: #eee; }
-button { padding: 0 20px; border-radius: 10px; border: 0; background: #e5b35a; color: #111; font-weight: 600; cursor: pointer; }
-.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 32px; }
-.chip { background: #222; color: #ccc; padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 400; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
-.card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; background: #222; }
-.card h3 { font-size: .95rem; margin: 8px 0 2px; }
-.meta { color: #888; font-size: .8rem; }
-.overview { color: #aaa; font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+input { flex: 1; padding: 14px 16px; font-size: 1rem; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button { font: inherit; cursor: pointer; }
+form button { padding: 0 22px; border-radius: 10px; border: 0; background: var(--accent); color: #111; font-weight: 700; }
+form button:disabled { opacity: .6; cursor: default; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 14px 0 20px; }
+.examples, .eras { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip, .era { background: var(--panel); border: 1px solid var(--line); color: #ccc; padding: 6px 12px; border-radius: 999px; font-size: .85rem; }
+.chip:hover, .era:hover { border-color: #555; }
+.era.on { background: var(--text); color: #111; border-color: var(--text); }
+.interpreted { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 24px; font-size: .85rem; }
+.interpreted .label { color: var(--muted); }
+.hint { color: var(--muted); }
+.tag { background: #262626; color: #ccc; padding: 3px 8px; border-radius: 6px; font-size: .75rem; }
+.tag.mood { background: #3a2f1a; color: var(--accent); }
+.error { background: #3a1a1a; color: #f3a3a3; padding: 12px 16px; border-radius: 8px; }
+.empty { color: var(--muted); padding: 40px 0; text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 20px; transition: opacity .2s; }
+.grid.dim { opacity: .5; }
+.card img, .noposter, .skeleton { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; background: var(--panel); display: block; }
+.noposter { display: flex; align-items: center; justify-content: center; padding: 12px; color: var(--muted); text-align: center; }
+.skeleton { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+.card h3 { font-size: .98rem; margin: 10px 0 2px; }
+.meta { color: #888; font-size: .78rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 6px; }
+.mood { color: #aaa; font-size: .8rem; line-height: 1.5; margin: 6px 0 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: #666; font-size: .75rem; line-height: 1.6; }
+footer a { color: #888; }
+@media (max-width: 600px) { h1 { font-size: 1.8rem; } .grid { grid-template-columns: repeat(2, 1fr); gap: 18px 12px; } }
