@@ -74,25 +74,43 @@ export function similarities(query: Float32Array, vectors: Int8Array, dim: numbe
   return out;
 }
 
+/** export_extras 가 만든 탐색용 데이터: 분위기 축(-1~1)과 지도 좌표 */
+export type Extras = { axes: { bright: number[]; tense: number[] }; map: [number, number][] };
+
+const AXIS_W = 0.06; // 슬라이더를 끝까지 밀었을 때 점수에 더해지는 최대치
+
+function passesYear(m: { year: string }, opts: SearchOptions): boolean {
+  const y = Number(m.year) || 0;
+  if (opts.yearFrom && y < opts.yearFrom) return false;
+  if (opts.yearTo && y > opts.yearTo) return false;
+  return true;
+}
+
+function axisBonus(i: number, extras: Extras | null, opts: SearchOptions): number {
+  if (!extras) return 0;
+  return AXIS_W * ((opts.bright ?? 0) * extras.axes.bright[i] + (opts.tense ?? 0) * extras.axes.tense[i]);
+}
+
+/** 태그 중 검색어 분위기 단어가 들어 있는 것 (화면에 '왜 추천했는지'로 보여준다) */
+export function whyTags(tags: string[], hints: string[]): string[] {
+  return tags.filter((t) => hints.some((h) => t.includes(h)));
+}
+
 export function rank(
   sims: Float32Array,
   movies: Omit<Movie, "score">[],
   it: Interpretation,
   cfg: IndexConfig,
   opts: SearchOptions,
+  extras: Extras | null = null,
 ): Movie[] {
   // 1) 연도 조건을 통과한 영화 중 유사도 상위 pool 편 (지금은 pool 이 전체 편수보다 커서 전부)
   const idx: number[] = [];
-  for (let i = 0; i < movies.length; i++) {
-    const y = Number(movies[i].year) || 0;
-    if (opts.yearFrom && y < opts.yearFrom) continue;
-    if (opts.yearTo && y > opts.yearTo) continue;
-    idx.push(i);
-  }
+  for (let i = 0; i < movies.length; i++) if (passesYear(movies[i], opts)) idx.push(i);
   idx.sort((a, b) => sims[b] - sims[a]);
   const pool = idx.slice(0, Math.max(opts.k, cfg.pool));
 
-  // 2) 장르 가산점/감점 + 평점·인지도 가산점
+  // 2) 장르 가산점/감점 + 분위기 태그 + 평점·인지도 + 슬라이더
   const prefer = new Set(it.prefer);
   const avoid = new Set(it.avoid);
   const scored = pool.map((i) => {
@@ -100,15 +118,88 @@ export function rank(
     let score = sims[i];
     if (m.genres.some((g) => prefer.has(g))) score += cfg.prefer_bonus;
     if (m.genres.some((g) => avoid.has(g))) score -= cfg.avoid_penalty;
-    // LLM 이 쓴 분위기 설명·태그가 검색어 분위기와 맞는지
+    // LLM 이 쓴 분위기 설명·태그가 검색어 분위기와 맞는지 (맞는 단어가 여러 개면 더 많이, 예전 config 는 1개까지)
     const text = `${m.mood ?? ""} ${(m.mood_tags ?? []).join(" ")}`;
-    // 맞는 단어가 여러 개면 더 많이 (예전 config.json 은 tag_max_hits 가 없어서 1개까지)
     const hits = it.hints.filter((h) => text.includes(h)).length;
     score += (cfg.tag_bonus ?? 0) * Math.min(hits, cfg.tag_max_hits ?? 1);
     if (it.conflicts.some((c) => text.includes(c))) score -= cfg.tag_penalty ?? 0;
     score += cfg.rating_w * ((m.vote_average || 6.5) - 6.5) + cfg.pop_w * (m.popularity ?? 0);
-    return { ...m, score };
+    score += axisBonus(i, extras, opts);
+    return { ...m, score, why: whyTags(m.mood_tags ?? [], it.hints) };
   });
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, opts.k);
+}
+
+/** 영화 벡터(int8)를 정규화된 float 로 */
+export function movieVector(vectors: Int8Array, dim: number, i: number): Float32Array {
+  const v = new Float32Array(dim);
+  let n = 0;
+  for (let j = 0; j < dim; j++) {
+    v[j] = vectors[i * dim + j] / 127;
+    n += v[j] * v[j];
+  }
+  n = Math.sqrt(n) || 1;
+  for (let j = 0; j < dim; j++) v[j] /= n;
+  return v;
+}
+
+function zscore(a: Float32Array): Float32Array {
+  let mean = 0;
+  for (const x of a) mean += x;
+  mean /= a.length;
+  let sd = 0;
+  for (const x of a) sd += (x - mean) ** 2;
+  sd = Math.sqrt(sd / a.length) || 1;
+  return a.map((x) => (x - mean) / sd);
+}
+
+const stems = (m: { mood_tags?: string[] }) => new Set((m.mood_tags ?? []).slice(0, 5).map((t) => t.slice(0, 2)));
+function jaccard(a: Set<string>, b: Set<string>): number {
+  let inter = 0;
+  a.forEach((x) => { if (b.has(x)) inter++; });
+  const union = a.size + b.size - inter;
+  return union ? inter / union : 0;
+}
+
+/**
+ * 결이 비슷한 영화. 벡터만 쓰면 줄거리·리뷰가 비슷한 영화(예: 유전 → 기생충)가 섞여서
+ * 분위기 태그와 장르가 겹치는 정도를 함께 본다. 영화를 두 편 주면 '섞기': 두 영화 모두와
+ * 가까운 영화를 찾도록 두 유사도 중 낮은 쪽을 쓴다.
+ */
+export function similar(
+  seeds: number[],
+  movies: Omit<Movie, "score">[],
+  vectors: Int8Array,
+  dim: number,
+  opts: SearchOptions,
+  extras: Extras | null = null,
+): Movie[] {
+  const perSeed = seeds.map((s) => zscore(similarities(movieVector(vectors, dim, s), vectors, dim)));
+  const seedStems = seeds.map((s) => stems(movies[s]));
+  const seedGenres = seeds.map((s) => new Set(movies[s].genres));
+  const skip = new Set(seeds);
+  const scored: Movie[] = [];
+  for (let i = 0; i < movies.length; i++) {
+    const m = movies[i];
+    if (skip.has(i) || !passesYear(m, opts)) continue;
+    const sim = Math.min(...perSeed.map((z) => z[i]));
+    const st = stems(m);
+    const tag = seedStems.reduce((a, s) => a + jaccard(s, st), 0) / seeds.length;
+    const g = new Set(m.genres);
+    const genre = seedGenres.reduce((a, s) => a + jaccard(s, g), 0) / seeds.length;
+    const score = 0.1 * sim + 0.1 * tag + 0.05 * genre + 0.03 * (m.popularity ?? 0) + axisBonus(i, extras, opts);
+    scored.push({ ...m, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  // 시리즈물(존 윅 2, 3, 4…)이 목록을 다 채우지 않게 제목 앞부분이 같은 건 두 편까지
+  const seen = new Map<string, number>();
+  const series = (t: string) => t.replace(/[:：].*$/, "").replace(/\s*\d+$/, "").trim();
+  const seedKeys = seeds.map((s) => series(movies[s].title));
+  return scored.filter((m) => {
+    const key = series(m.title);
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return n <= (seedKeys.includes(key) ? 2 : 3);
+  }).slice(0, opts.k);
 }

@@ -3,18 +3,19 @@
  * - NEXT_PUBLIC_API_URL 이 있으면 FastAPI 서버(bge-m3)에 묻는다. 로컬 개발용.
  * - 없으면 브라우저 안에서 검색한다 (배포용, 서버 비용 0).
  */
-import type { SearchOptions, SearchResponse } from "./types";
+import type { MapPoint, Movie, SearchOptions, SearchResponse } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const mode: "api" | "browser" = API ? "api" : "browser";
 
-type Listener = (e: { type: "progress"; progress: number } | { type: "ready"; count: number }) => void;
+type Listener = (e: { type: "progress"; progress: number } | { type: "ready"; count: number; extras: boolean }) => void;
 
 let worker: Worker | null = null;
 let seq = 0;
-const pending = new Map<number, { resolve: (r: SearchResponse) => void; reject: (e: Error) => void }>();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pending = new Map<number, { resolve: (r: any) => void; reject: (e: Error) => void }>();
 const listeners = new Set<Listener>();
 
 function getWorker(): Worker {
@@ -55,9 +56,34 @@ export async function search(q: string, opts: SearchOptions): Promise<SearchResp
     if (!res.ok) throw new Error(body.detail ?? `서버 오류 (${res.status})`);
     return body;
   }
+  return ask("search", { q, opts });
+}
+
+function ask<T>(type: string, payload: object): Promise<T> {
   const id = ++seq;
-  return new Promise((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     pending.set(id, { resolve, reject });
-    getWorker().postMessage({ type: "search", id, base: BASE, q, opts });
+    getWorker().postMessage({ type, id, base: BASE, ...payload });
   });
+}
+
+/** 아래 기능은 브라우저 검색에서만 된다 (영화 벡터가 브라우저에 있어야 해서) */
+export const explore = mode === "browser";
+
+/** 결이 비슷한 영화 (ids 가 두 개면 두 영화 섞기) */
+export function similarTo(ids: number[], opts: SearchOptions): Promise<SearchResponse> {
+  return ask("similar", { ids, opts });
+}
+
+export type TitleHit = { id: number; title: string; year: string; poster_path: string };
+export function lookup(q: string): Promise<TitleHit[]> {
+  return ask("lookup", { q });
+}
+
+export function mapPoints(): Promise<MapPoint[]> {
+  return ask("map", {});
+}
+
+export function getMovie(id: number): Promise<Movie | null> {
+  return ask("movie", { ids: [id] });
 }
