@@ -1,0 +1,190 @@
+{
+ "model": "Xenova/multilingual-e5-small",
+ "dim": 384,
+ "count": 3999,
+ "rating_w": 0.01,
+ "pop_w": 0.08,
+ "pool": 100,
+ "moods": [
+  {
+   "triggers": [
+    "잔잔",
+    "차분",
+    "조용",
+    "힐링",
+    "편안",
+    "포근",
+    "따뜻"
+   ],
+   "expand": "calm, quiet, gentle, slow-paced, heartwarming, contemplative, slice of life",
+   "prefer": [
+    "드라마",
+    "로맨스",
+    "가족",
+    "음악"
+   ],
+   "avoid": [
+    "공포",
+    "스릴러",
+    "액션",
+    "전쟁",
+    "범죄"
+   ]
+  },
+  {
+   "triggers": [
+    "비 오는",
+    "비오는",
+    "우울",
+    "쓸쓸",
+    "외로",
+    "센치",
+    "울적"
+   ],
+   "expand": "melancholic, rainy day, lonely, bittersweet, nostalgic, wistful",
+   "prefer": [
+    "드라마",
+    "로맨스"
+   ],
+   "avoid": [
+    "공포"
+   ]
+  },
+  {
+   "triggers": [
+    "혼자"
+   ],
+   "expand": "introspective, personal, solitude, self-reflection",
+   "prefer": [],
+   "avoid": []
+  },
+  {
+   "triggers": [
+    "감동",
+    "눈물",
+    "울고",
+    "뭉클",
+    "여운"
+   ],
+   "expand": "moving, emotional, touching, tearjerker, lingering",
+   "prefer": [
+    "드라마",
+    "가족"
+   ],
+   "avoid": [
+    "공포"
+   ]
+  },
+  {
+   "triggers": [
+    "웃긴",
+    "웃으",
+    "가벼운",
+    "유쾌",
+    "재밌",
+    "코믹"
+   ],
+   "expand": "funny, lighthearted, feel-good, comedy",
+   "prefer": [
+    "코미디",
+    "애니메이션",
+    "가족"
+   ],
+   "avoid": [
+    "공포",
+    "전쟁"
+   ]
+  },
+  {
+   "triggers": [
+    "설레",
+    "로맨틱",
+    "사랑",
+    "연애",
+    "데이트"
+   ],
+   "expand": "romantic, love story, sweet, charming",
+   "prefer": [
+    "로맨스"
+   ],
+   "avoid": [
+    "공포",
+    "전쟁"
+   ]
+  },
+  {
+   "triggers": [
+    "여행",
+    "떠나고",
+    "풍경"
+   ],
+   "expand": "travel, road trip, journey, scenic, wanderlust",
+   "prefer": [
+    "모험",
+    "드라마"
+   ],
+   "avoid": []
+  },
+  {
+   "triggers": [
+    "몽환",
+    "새벽",
+    "신비",
+    "꿈같"
+   ],
+   "expand": "dreamy, surreal, atmospheric, ethereal, night",
+   "prefer": [
+    "판타지",
+    "드라마",
+    "로맨스"
+   ],
+   "avoid": []
+  },
+  {
+   "triggers": [
+    "무서",
+    "무섭",
+    "공포",
+    "소름",
+    "오싹"
+   ],
+   "expand": "scary, horror, creepy, terrifying",
+   "prefer": [
+    "공포",
+    "스릴러"
+   ],
+   "avoid": []
+  },
+  {
+   "triggers": [
+    "긴장",
+    "스릴",
+    "반전",
+    "추리"
+   ],
+   "expand": "suspenseful, tense, twist ending, mystery",
+   "prefer": [
+    "스릴러",
+    "미스터리",
+    "범죄"
+   ],
+   "avoid": []
+  },
+  {
+   "triggers": [
+    "신나",
+    "통쾌",
+    "화끈",
+    "액션"
+   ],
+   "expand": "exciting, thrilling, action-packed, adrenaline",
+   "prefer": [
+    "액션",
+    "모험"
+   ],
+   "avoid": []
+  }
+ ],
+ "prefer_bonus": 0.05,
+ "avoid_penalty": 0.15
+}
