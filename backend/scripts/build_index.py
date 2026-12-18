@@ -4,7 +4,7 @@
 """
 import json
 
-from cinemood.config import MOVIES_PATH
+from cinemood.config import MOODS_PATH, MOVIES_PATH
 from cinemood.document import to_document
 from cinemood.embedder import embed_passages
 from cinemood.store import add_movies, collection
@@ -12,6 +12,13 @@ from cinemood.store import add_movies, collection
 
 def main():
     movies = [json.loads(l) for l in MOVIES_PATH.open(encoding="utf-8")]
+    moods = {}
+    if MOODS_PATH.exists():  # scripts.describe_moods 결과가 있으면 합친다
+        moods = {d["id"]: d["mood"] for d in map(json.loads, MOODS_PATH.open(encoding="utf-8"))}
+    for m in movies:
+        if m["id"] in moods:
+            m["mood"] = moods[m["id"]]
+    print(f"{len(movies)}편 중 {sum('mood' in m for m in movies)}편에 분위기 설명 포함")
     docs = [to_document(m) for m in movies]
     vectors = embed_passages(docs)
     col = collection(reset=True)

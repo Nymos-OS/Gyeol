@@ -16,3 +16,8 @@ def test_to_document_includes_core_fields():
 def test_to_document_includes_reviews():
     doc = to_document({"title": "패터슨", "year": "2016", "reviews": ["quiet, gentle and poetic"]})
     assert "Reviews: quiet, gentle and poetic" in doc
+
+
+def test_mood_comes_before_reviews():
+    doc = to_document({"title": "패터슨", "year": "2016", "mood": "분위기: 잔잔한", "reviews": ["long review"]})
+    assert doc.index("분위기: 잔잔한") < doc.index("Reviews:")

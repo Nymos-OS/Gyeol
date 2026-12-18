@@ -15,7 +15,7 @@ TMDB API ──collect──▶ data/movies.jsonl ──build_index──▶ Chr
 
 | 영역 | 기술 |
 |---|---|
-| 데이터 | TMDB API (한국어 줄거리, 장르, 키워드, 관객 리뷰) |
+| 데이터 | TMDB API (한국어 줄거리, 장르, 키워드, 관객 리뷰) + Claude 로 만든 영화별 분위기 설명 |
 | 임베딩 | sentence-transformers, `BAAI/bge-m3` (가벼운 대안: `intfloat/multilingual-e5-small`) |
 | 벡터 DB | Chroma (코사인 거리) |
 | 백엔드 | FastAPI |
@@ -34,6 +34,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python -m scripts.collect        # 영화 수집 (기본 200페이지 ≈ 4,000편)
+python -m scripts.describe_moods # (선택) LLM 으로 영화별 분위기 설명 생성, ANTHROPIC_API_KEY 필요
 python -m scripts.build_index    # 임베딩 + 벡터 DB 적재
 python -m scripts.search_cli "비 오는 날 잔잔한 영화"   # 터미널에서 확인
 uvicorn app.main:app --reload    # http://localhost:8000/docs
@@ -71,6 +72,7 @@ python -m scripts.evaluate --details --sweep   # 결과는 eval/results.md
 - [ ] 수집 규모 확대 (1만 편) 와 모델 비교 (e5-small vs bge-m3)
 - [x] 분위기 사전으로 검색어 해석 + 장르 재정렬 (`backend/cinemood/mood.py`)
 - [ ] 하이브리드 검색 (BM25 키워드 + 벡터)
+- [x] LLM 으로 영화별 분위기 설명 생성 (`scripts/describe_moods.py`)
 - [ ] LLM 으로 질문 해석 (분위기 / 장르 / 연도 조건 분리) 과 재정렬, "추천 이유" 생성
 - [x] 평가셋 (질문 25개) 과 자동 채점 스크립트
 - [ ] 평가 결과 표를 README 에 추가
