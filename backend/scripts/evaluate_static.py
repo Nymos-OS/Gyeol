@@ -21,9 +21,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--details", action="store_true")
     ap.add_argument("--raw", action="store_true", help="분위기 규칙 없이 벡터 유사도만")
+    ap.add_argument("--set", choices=["dev", "test"], default="dev",
+                    help="dev: 규칙을 고칠 때 보는 질문 / test: 고칠 때 보지 않는 처음 보는 질문 (과적합 확인용)")
     args = ap.parse_args()
 
-    queries = json.loads((ROOT / "eval" / "queries.json").read_text(encoding="utf-8"))
+    name = "queries.json" if args.set == "dev" else "queries_test.json"
+    queries = json.loads((ROOT / "eval" / name).read_text(encoding="utf-8"))
     _, movies, _ = load_index()
     titles = {norm(t) for m in movies for t in (m["title"], m["original_title"])}
     rows, rel_rows = [], []
