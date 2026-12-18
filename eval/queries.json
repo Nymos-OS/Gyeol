@@ -1,77 +1,1019 @@
 [
-  {"q": "비 오는 날 혼자 보기 좋은 잔잔한 영화",
-   "relevant": ["言の葉の庭", "天気の子", "A Ghost Story", "The Perks of Being a Wallflower", "Paterson", "Lost in Translation", "Her", "리틀 포레스트"],
-   "genres": ["드라마", "로맨스"], "forbid": ["공포", "액션", "전쟁"]},
-  {"q": "보고 나면 여행 가고 싶어지는 영화",
-   "relevant": ["The Secret Life of Walter Mitty", "Into the Wild", "Eat Pray Love", "Before Sunrise", "Midnight in Paris", "Call Me by Your Name", "Wild", "The Darjeeling Limited"],
-   "genres": ["모험", "드라마"], "forbid": ["공포"]},
-  {"q": "친구들이랑 웃으면서 볼 가벼운 영화",
-   "relevant": ["Superbad", "The Hangover", "21 Jump Street", "Game Night", "We're the Millers", "Booksmart", "Mean Girls"],
-   "genres": ["코미디"], "forbid": ["공포", "전쟁"]},
-  {"q": "새벽에 보기 좋은 몽환적인 분위기",
-   "relevant": ["Lost in Translation", "Eternal Sunshine of the Spotless Mind", "Her", "千と千尋の神隠し", "Mulholland Drive", "花樣年華", "Blade Runner 2049"],
-   "genres": ["판타지", "드라마", "로맨스"], "forbid": []},
-  {"q": "펑펑 울고 싶을 때 보는 감동 영화",
-   "relevant": ["The Notebook", "Coco", "Up", "Me Before You", "A Walk to Remember", "Hachi: A Dog's Tale", "The Green Mile", "7번방의 선물", "火垂るの墓"],
-   "genres": ["드라마", "가족"], "forbid": ["공포"]},
-  {"q": "소름 돋는 반전이 있는 영화",
-   "relevant": ["Shutter Island", "The Sixth Sense", "Fight Club", "The Prestige", "Gone Girl", "올드보이", "The Usual Suspects", "Memento"],
-   "genres": ["스릴러", "미스터리"], "forbid": ["애니메이션", "가족"]},
-  {"q": "혼자 보기 무서운 공포 영화",
-   "relevant": ["Hereditary", "The Conjuring", "It", "Get Out", "A Quiet Place", "The Shining", "Insidious", "Sinister"],
-   "genres": ["공포"], "forbid": ["코미디", "가족", "애니메이션"]},
-  {"q": "설레는 첫사랑 로맨스",
-   "relevant": ["君の名は。", "Call Me by Your Name", "To All the Boys I've Loved Before", "건축학개론", "Flipped", "The Notebook", "10 Things I Hate About You"],
-   "genres": ["로맨스"], "forbid": ["공포", "전쟁"]},
-  {"q": "아무 생각 없이 보는 화끈한 액션",
-   "relevant": ["Mad Max: Fury Road", "John Wick", "The Raid", "Fast Five", "Mission: Impossible - Fallout", "Extraction", "Kingsman: The Secret Service"],
-   "genres": ["액션"], "forbid": ["다큐멘터리"]},
-  {"q": "가족이랑 같이 보기 좋은 따뜻한 애니메이션",
-   "relevant": ["Toy Story", "Up", "Coco", "Inside Out", "Zootopia", "となりのトトロ", "Paddington", "Finding Nemo", "Ratatouille"],
-   "genres": ["애니메이션", "가족"], "forbid": ["공포", "범죄"]},
-  {"q": "인생에 대해 생각하게 만드는 영화",
-   "relevant": ["Forrest Gump", "The Truman Show", "Soul", "About Time", "Dead Poets Society", "Eternal Sunshine of the Spotless Mind", "Big Fish", "Life of Pi"],
-   "genres": ["드라마"], "forbid": ["공포"]},
-  {"q": "긴장감 넘치는 범죄 스릴러",
-   "relevant": ["Se7en", "Prisoners", "Heat", "Zodiac", "The Departed", "추격자", "Nightcrawler", "No Country for Old Men", "Sicario"],
-   "genres": ["범죄", "스릴러"], "forbid": ["애니메이션", "가족", "로맨스"]},
-  {"q": "우주의 경이로움을 느낄 수 있는 SF",
-   "relevant": ["Interstellar", "2001: A Space Odyssey", "Gravity", "Arrival", "The Martian", "Contact", "Ad Astra"],
-   "genres": ["SF"], "forbid": []},
-  {"q": "음악이 좋은 영화",
-   "relevant": ["Whiplash", "La La Land", "Begin Again", "Sing Street", "Bohemian Rhapsody", "Once", "A Star Is Born", "Baby Driver"],
-   "genres": ["음악", "드라마"], "forbid": ["공포"]},
-  {"q": "크리스마스에 보기 좋은 따뜻한 영화",
-   "relevant": ["Home Alone", "Love Actually", "The Holiday", "Elf", "Klaus", "The Polar Express"],
-   "genres": ["가족", "코미디", "로맨스"], "forbid": ["공포", "전쟁"]},
-  {"q": "실화 바탕의 전쟁 영화",
-   "relevant": ["Saving Private Ryan", "Dunkirk", "Hacksaw Ridge", "1917", "Schindler's List", "Fury", "Black Hawk Down", "The Pianist"],
-   "genres": ["전쟁", "역사"], "forbid": ["애니메이션", "코미디"]},
-  {"q": "머리 쓰면서 보는 복잡한 영화",
-   "relevant": ["Inception", "Tenet", "Memento", "Primer", "Predestination", "Coherence", "Donnie Darko", "Shutter Island"],
-   "genres": ["SF", "미스터리", "스릴러"], "forbid": ["가족"]},
-  {"q": "위로가 필요할 때 보는 힐링 영화",
-   "relevant": ["리틀 포레스트", "Chef", "Paddington 2", "The Secret Life of Walter Mitty", "Le Fabuleux Destin d'Amélie Poulain", "Soul", "Intouchables", "魔女の宅急便"],
-   "genres": ["드라마", "가족", "코미디"], "forbid": ["공포", "전쟁", "범죄"]},
-  {"q": "쓸쓸한 가을에 어울리는 영화",
-   "relevant": ["When Harry Met Sally...", "Before Sunset", "Good Will Hunting", "Little Women", "Dead Poets Society", "You've Got Mail", "Eternal Sunshine of the Spotless Mind"],
-   "genres": ["드라마", "로맨스"], "forbid": ["액션", "공포"]},
-  {"q": "통쾌한 복수극",
-   "relevant": ["Kill Bill: Vol. 1", "John Wick", "올드보이", "Django Unchained", "Inglourious Basterds", "Taken", "The Revenant", "아저씨"],
-   "genres": ["액션", "스릴러", "범죄"], "forbid": ["가족", "애니메이션"]},
-  {"q": "꿈을 쫓는 청춘 성장 영화",
-   "relevant": ["Whiplash", "La La Land", "Lady Bird", "The Pursuit of Happyness", "Sing Street", "Rocky", "Billy Elliot", "8 Mile"],
-   "genres": ["드라마"], "forbid": ["공포"]},
-  {"q": "귀신 나오는 한국 공포 영화",
-   "relevant": ["곡성", "장화, 홍련", "곤지암", "부산행"],
-   "genres": ["공포"], "forbid": ["코미디", "가족"]},
-  {"q": "시간 여행 이야기",
-   "relevant": ["Back to the Future", "About Time", "Looper", "Edge of Tomorrow", "君の名は。", "The Butterfly Effect", "Predestination", "Groundhog Day", "12 Monkeys"],
-   "genres": ["SF"], "forbid": []},
-  {"q": "디스토피아 미래 사회",
-   "relevant": ["Blade Runner 2049", "Children of Men", "Snowpiercer", "The Hunger Games", "V for Vendetta", "Minority Report", "Equilibrium", "Elysium"],
-   "genres": ["SF"], "forbid": ["가족"]},
-  {"q": "잔잔한 일본 영화",
-   "relevant": ["万引き家族", "海街diary", "歩いても 歩いても", "リトル・フォレスト 夏・秋", "そして父になる", "ドライブ・マイ・カー", "Perfect Days"],
-   "genres": ["드라마"], "forbid": ["액션", "공포"]}
+ {
+  "q": "비 오는 날 혼자 보기 좋은 잔잔한 영화",
+  "relevant": [
+   "言の葉の庭",
+   "天気の子",
+   "A Ghost Story",
+   "The Perks of Being a Wallflower",
+   "Paterson",
+   "Lost in Translation",
+   "Her",
+   "리틀 포레스트"
+  ],
+  "genres": [
+   "드라마",
+   "로맨스"
+  ],
+  "forbid": [
+   "공포",
+   "액션",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "보고 나면 여행 가고 싶어지는 영화",
+  "relevant": [
+   "The Secret Life of Walter Mitty",
+   "Into the Wild",
+   "Eat Pray Love",
+   "Before Sunrise",
+   "Midnight in Paris",
+   "Call Me by Your Name",
+   "Wild",
+   "The Darjeeling Limited"
+  ],
+  "genres": [
+   "모험",
+   "드라마"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "친구들이랑 웃으면서 볼 가벼운 영화",
+  "relevant": [
+   "Superbad",
+   "The Hangover",
+   "21 Jump Street",
+   "Game Night",
+   "We're the Millers",
+   "Booksmart",
+   "Mean Girls"
+  ],
+  "genres": [
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "새벽에 보기 좋은 몽환적인 분위기",
+  "relevant": [
+   "Lost in Translation",
+   "Eternal Sunshine of the Spotless Mind",
+   "Her",
+   "千と千尋の神隠し",
+   "Mulholland Drive",
+   "花樣年華",
+   "Blade Runner 2049"
+  ],
+  "genres": [
+   "판타지",
+   "드라마",
+   "로맨스"
+  ],
+  "forbid": []
+ },
+ {
+  "q": "펑펑 울고 싶을 때 보는 감동 영화",
+  "relevant": [
+   "The Notebook",
+   "Coco",
+   "Up",
+   "Me Before You",
+   "A Walk to Remember",
+   "Hachi: A Dog's Tale",
+   "The Green Mile",
+   "7번방의 선물",
+   "火垂るの墓"
+  ],
+  "genres": [
+   "드라마",
+   "가족"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "소름 돋는 반전이 있는 영화",
+  "relevant": [
+   "Shutter Island",
+   "The Sixth Sense",
+   "Fight Club",
+   "The Prestige",
+   "Gone Girl",
+   "올드보이",
+   "The Usual Suspects",
+   "Memento"
+  ],
+  "genres": [
+   "스릴러",
+   "미스터리"
+  ],
+  "forbid": [
+   "애니메이션",
+   "가족"
+  ]
+ },
+ {
+  "q": "혼자 보기 무서운 공포 영화",
+  "relevant": [
+   "Hereditary",
+   "The Conjuring",
+   "It",
+   "Get Out",
+   "A Quiet Place",
+   "The Shining",
+   "Insidious",
+   "Sinister"
+  ],
+  "genres": [
+   "공포"
+  ],
+  "forbid": [
+   "코미디",
+   "가족",
+   "애니메이션"
+  ]
+ },
+ {
+  "q": "설레는 첫사랑 로맨스",
+  "relevant": [
+   "君の名は。",
+   "Call Me by Your Name",
+   "To All the Boys I've Loved Before",
+   "건축학개론",
+   "Flipped",
+   "The Notebook",
+   "10 Things I Hate About You"
+  ],
+  "genres": [
+   "로맨스"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "아무 생각 없이 보는 화끈한 액션",
+  "relevant": [
+   "Mad Max: Fury Road",
+   "John Wick",
+   "The Raid",
+   "Fast Five",
+   "Mission: Impossible - Fallout",
+   "Extraction",
+   "Kingsman: The Secret Service"
+  ],
+  "genres": [
+   "액션"
+  ],
+  "forbid": [
+   "다큐멘터리"
+  ]
+ },
+ {
+  "q": "가족이랑 같이 보기 좋은 따뜻한 애니메이션",
+  "relevant": [
+   "Toy Story",
+   "Up",
+   "Coco",
+   "Inside Out",
+   "Zootopia",
+   "となりのトトロ",
+   "Paddington",
+   "Finding Nemo",
+   "Ratatouille"
+  ],
+  "genres": [
+   "애니메이션",
+   "가족"
+  ],
+  "forbid": [
+   "공포",
+   "범죄"
+  ]
+ },
+ {
+  "q": "인생에 대해 생각하게 만드는 영화",
+  "relevant": [
+   "Forrest Gump",
+   "The Truman Show",
+   "Soul",
+   "About Time",
+   "Dead Poets Society",
+   "Eternal Sunshine of the Spotless Mind",
+   "Big Fish",
+   "Life of Pi"
+  ],
+  "genres": [
+   "드라마"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "긴장감 넘치는 범죄 스릴러",
+  "relevant": [
+   "Se7en",
+   "Prisoners",
+   "Heat",
+   "Zodiac",
+   "The Departed",
+   "추격자",
+   "Nightcrawler",
+   "No Country for Old Men",
+   "Sicario"
+  ],
+  "genres": [
+   "범죄",
+   "스릴러"
+  ],
+  "forbid": [
+   "애니메이션",
+   "가족",
+   "로맨스"
+  ]
+ },
+ {
+  "q": "우주의 경이로움을 느낄 수 있는 SF",
+  "relevant": [
+   "Interstellar",
+   "2001: A Space Odyssey",
+   "Gravity",
+   "Arrival",
+   "The Martian",
+   "Contact",
+   "Ad Astra"
+  ],
+  "genres": [
+   "SF"
+  ],
+  "forbid": []
+ },
+ {
+  "q": "음악이 좋은 영화",
+  "relevant": [
+   "Whiplash",
+   "La La Land",
+   "Begin Again",
+   "Sing Street",
+   "Bohemian Rhapsody",
+   "Once",
+   "A Star Is Born",
+   "Baby Driver"
+  ],
+  "genres": [
+   "음악",
+   "드라마"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "크리스마스에 보기 좋은 따뜻한 영화",
+  "relevant": [
+   "Home Alone",
+   "Love Actually",
+   "The Holiday",
+   "Elf",
+   "Klaus",
+   "The Polar Express"
+  ],
+  "genres": [
+   "가족",
+   "코미디",
+   "로맨스"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "실화 바탕의 전쟁 영화",
+  "relevant": [
+   "Saving Private Ryan",
+   "Dunkirk",
+   "Hacksaw Ridge",
+   "1917",
+   "Schindler's List",
+   "Fury",
+   "Black Hawk Down",
+   "The Pianist"
+  ],
+  "genres": [
+   "전쟁",
+   "역사"
+  ],
+  "forbid": [
+   "애니메이션",
+   "코미디"
+  ]
+ },
+ {
+  "q": "머리 쓰면서 보는 복잡한 영화",
+  "relevant": [
+   "Inception",
+   "Tenet",
+   "Memento",
+   "Primer",
+   "Predestination",
+   "Coherence",
+   "Donnie Darko",
+   "Shutter Island"
+  ],
+  "genres": [
+   "SF",
+   "미스터리",
+   "스릴러"
+  ],
+  "forbid": [
+   "가족"
+  ]
+ },
+ {
+  "q": "위로가 필요할 때 보는 힐링 영화",
+  "relevant": [
+   "리틀 포레스트",
+   "Chef",
+   "Paddington 2",
+   "The Secret Life of Walter Mitty",
+   "Le Fabuleux Destin d'Amélie Poulain",
+   "Soul",
+   "Intouchables",
+   "魔女の宅急便"
+  ],
+  "genres": [
+   "드라마",
+   "가족",
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁",
+   "범죄"
+  ]
+ },
+ {
+  "q": "쓸쓸한 가을에 어울리는 영화",
+  "relevant": [
+   "When Harry Met Sally...",
+   "Before Sunset",
+   "Good Will Hunting",
+   "Little Women",
+   "Dead Poets Society",
+   "You've Got Mail",
+   "Eternal Sunshine of the Spotless Mind"
+  ],
+  "genres": [
+   "드라마",
+   "로맨스"
+  ],
+  "forbid": [
+   "액션",
+   "공포"
+  ]
+ },
+ {
+  "q": "통쾌한 복수극",
+  "relevant": [
+   "Kill Bill: Vol. 1",
+   "John Wick",
+   "올드보이",
+   "Django Unchained",
+   "Inglourious Basterds",
+   "Taken",
+   "The Revenant",
+   "아저씨"
+  ],
+  "genres": [
+   "액션",
+   "스릴러",
+   "범죄"
+  ],
+  "forbid": [
+   "가족",
+   "애니메이션"
+  ]
+ },
+ {
+  "q": "꿈을 쫓는 청춘 성장 영화",
+  "relevant": [
+   "Whiplash",
+   "La La Land",
+   "Lady Bird",
+   "The Pursuit of Happyness",
+   "Sing Street",
+   "Rocky",
+   "Billy Elliot",
+   "8 Mile"
+  ],
+  "genres": [
+   "드라마"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "귀신 나오는 한국 공포 영화",
+  "relevant": [
+   "곡성",
+   "장화, 홍련",
+   "곤지암",
+   "부산행"
+  ],
+  "genres": [
+   "공포"
+  ],
+  "forbid": [
+   "코미디",
+   "가족"
+  ]
+ },
+ {
+  "q": "시간 여행 이야기",
+  "relevant": [
+   "Back to the Future",
+   "About Time",
+   "Looper",
+   "Edge of Tomorrow",
+   "君の名は。",
+   "The Butterfly Effect",
+   "Predestination",
+   "Groundhog Day",
+   "12 Monkeys"
+  ],
+  "genres": [
+   "SF"
+  ],
+  "forbid": []
+ },
+ {
+  "q": "디스토피아 미래 사회",
+  "relevant": [
+   "Blade Runner 2049",
+   "Children of Men",
+   "Snowpiercer",
+   "The Hunger Games",
+   "V for Vendetta",
+   "Minority Report",
+   "Equilibrium",
+   "Elysium"
+  ],
+  "genres": [
+   "SF"
+  ],
+  "forbid": [
+   "가족"
+  ]
+ },
+ {
+  "q": "잔잔한 일본 영화",
+  "relevant": [
+   "万引き家族",
+   "海街diary",
+   "歩いても 歩いても",
+   "リトル・フォレスト 夏・秋",
+   "そして父になる",
+   "ドライブ・マイ・カー",
+   "Perfect Days"
+  ],
+  "genres": [
+   "드라마"
+  ],
+  "forbid": [
+   "액션",
+   "공포"
+  ]
+ },
+ {
+  "q": "헤어진 연인이 생각날 때 보는 영화",
+  "relevant": [
+   "500 Days of Summer",
+   "Eternal Sunshine of the Spotless Mind",
+   "Blue Valentine",
+   "La La Land",
+   "Marriage Story",
+   "Her",
+   "Before Sunset"
+  ],
+  "genres": [
+   "드라마",
+   "로맨스"
+  ],
+  "forbid": [
+   "공포",
+   "액션"
+  ]
+ },
+ {
+  "q": "기분 전환이 필요한 날 신나는 뮤지컬",
+  "relevant": [
+   "Mamma Mia!",
+   "The Greatest Showman",
+   "La La Land",
+   "Sing Street",
+   "Grease",
+   "Hairspray",
+   "Moulin Rouge!"
+  ],
+  "genres": [
+   "음악",
+   "코미디",
+   "로맨스"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "잠 안 오는 새벽에 보는 미스터리",
+  "relevant": [
+   "Zodiac",
+   "Mulholland Drive",
+   "Gone Girl",
+   "Prisoners",
+   "Shutter Island",
+   "Memories of Murder",
+   "살인의 추억",
+   "Knives Out"
+  ],
+  "genres": [
+   "미스터리",
+   "스릴러"
+  ],
+  "forbid": [
+   "코미디",
+   "가족"
+  ]
+ },
+ {
+  "q": "아이랑 같이 볼 신나는 애니메이션",
+  "relevant": [
+   "Toy Story",
+   "Zootopia",
+   "Moana",
+   "Frozen",
+   "Finding Nemo",
+   "The Incredibles",
+   "Shrek",
+   "Despicable Me",
+   "Kung Fu Panda"
+  ],
+  "genres": [
+   "애니메이션",
+   "가족"
+  ],
+  "forbid": [
+   "공포",
+   "범죄"
+  ]
+ },
+ {
+  "q": "외딴 곳에 고립된 생존 이야기",
+  "relevant": [
+   "Cast Away",
+   "The Martian",
+   "127 Hours",
+   "The Revenant",
+   "Life of Pi",
+   "Gravity",
+   "All Is Lost"
+  ],
+  "genres": [
+   "드라마",
+   "모험"
+  ],
+  "forbid": [
+   "코미디",
+   "로맨스"
+  ]
+ },
+ {
+  "q": "실화를 바탕으로 한 감동적인 스포츠 영화",
+  "relevant": [
+   "The Blind Side",
+   "Remember the Titans",
+   "Moneyball",
+   "Rocky",
+   "Rush",
+   "Ford v Ferrari",
+   "Coach Carter",
+   "Invictus"
+  ],
+  "genres": [
+   "드라마"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "뒤통수 치는 사기꾼 이야기",
+  "relevant": [
+   "Catch Me If You Can",
+   "Ocean's Eleven",
+   "The Sting",
+   "Now You See Me",
+   "The Prestige",
+   "Focus",
+   "The Usual Suspects",
+   "범죄의 재구성"
+  ],
+  "genres": [
+   "범죄",
+   "스릴러",
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "가족"
+  ]
+ },
+ {
+  "q": "따뜻한 가족 드라마",
+  "relevant": [
+   "Little Miss Sunshine",
+   "Coco",
+   "Wonder",
+   "About Time",
+   "Captain Fantastic",
+   "Minari",
+   "Little Women",
+   "The Pursuit of Happyness"
+  ],
+  "genres": [
+   "드라마",
+   "가족"
+  ],
+  "forbid": [
+   "공포",
+   "범죄"
+  ]
+ },
+ {
+  "q": "좀비가 나오는 영화",
+  "relevant": [
+   "Train to Busan",
+   "부산행",
+   "World War Z",
+   "28 Days Later",
+   "Zombieland",
+   "Shaun of the Dead",
+   "Dawn of the Dead",
+   "I Am Legend"
+  ],
+  "genres": [
+   "공포",
+   "액션"
+  ],
+  "forbid": [
+   "로맨스",
+   "가족"
+  ]
+ },
+ {
+  "q": "인공지능과 로봇에 대한 영화",
+  "relevant": [
+   "Ex Machina",
+   "Her",
+   "WALL·E",
+   "I, Robot",
+   "Blade Runner 2049",
+   "A.I. Artificial Intelligence",
+   "The Terminator",
+   "Chappie"
+  ],
+  "genres": [
+   "SF"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "몰입감 있는 법정 드라마",
+  "relevant": [
+   "12 Angry Men",
+   "A Few Good Men",
+   "Anatomy of a Fall",
+   "The Trial of the Chicago 7",
+   "Primal Fear",
+   "Philadelphia",
+   "Erin Brockovich",
+   "To Kill a Mockingbird"
+  ],
+  "genres": [
+   "드라마",
+   "범죄"
+  ],
+  "forbid": [
+   "애니메이션",
+   "가족"
+  ]
+ },
+ {
+  "q": "마음이 지칠 때 보는 소소한 일상 영화",
+  "relevant": [
+   "Paterson",
+   "Perfect Days",
+   "Little Forest",
+   "리틀 포레스트",
+   "Chef",
+   "The Secret Life of Walter Mitty",
+   "Amélie",
+   "Le Fabuleux Destin d'Amélie Poulain"
+  ],
+  "genres": [
+   "드라마",
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁",
+   "액션"
+  ]
+ },
+ {
+  "q": "오싹한 심리 공포",
+  "relevant": [
+   "Hereditary",
+   "The Babadook",
+   "Get Out",
+   "Black Swan",
+   "The Shining",
+   "Midsommar",
+   "The Others",
+   "Us"
+  ],
+  "genres": [
+   "공포",
+   "스릴러"
+  ],
+  "forbid": [
+   "코미디",
+   "가족"
+  ]
+ },
+ {
+  "q": "우정에 관한 영화",
+  "relevant": [
+   "Stand by Me",
+   "The Intouchables",
+   "Intouchables",
+   "Green Book",
+   "Good Will Hunting",
+   "The Shawshank Redemption",
+   "Superbad",
+   "The Kite Runner"
+  ],
+  "genres": [
+   "드라마",
+   "코미디"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "웅장한 판타지 모험",
+  "relevant": [
+   "The Lord of the Rings: The Fellowship of the Ring",
+   "The Lord of the Rings: The Return of the King",
+   "Harry Potter and the Philosopher's Stone",
+   "The Hobbit: An Unexpected Journey",
+   "Pan's Labyrinth",
+   "The Chronicles of Narnia: The Lion, the Witch and the Wardrobe",
+   "Dune"
+  ],
+  "genres": [
+   "판타지",
+   "모험"
+  ],
+  "forbid": [
+   "공포",
+   "로맨스"
+  ]
+ },
+ {
+  "q": "비 오는 날 보기 좋은 애니메이션",
+  "relevant": [
+   "言の葉の庭",
+   "天気の子",
+   "君の名は。",
+   "千と千尋の神隠し",
+   "おおかみこどもの雨と雪",
+   "Inside Out",
+   "Soul"
+  ],
+  "genres": [
+   "애니메이션"
+  ],
+  "forbid": [
+   "공포"
+  ]
+ },
+ {
+  "q": "통쾌하게 웃기는 코미디",
+  "relevant": [
+   "The Hangover",
+   "Superbad",
+   "Deadpool",
+   "Step Brothers",
+   "21 Jump Street",
+   "Hot Fuzz",
+   "The Grand Budapest Hotel",
+   "극한직업"
+  ],
+  "genres": [
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "전쟁의 참혹함을 보여주는 영화",
+  "relevant": [
+   "Saving Private Ryan",
+   "Come and See",
+   "All Quiet on the Western Front",
+   "1917",
+   "Hacksaw Ridge",
+   "Platoon",
+   "Apocalypse Now",
+   "태극기 휘날리며"
+  ],
+  "genres": [
+   "전쟁",
+   "드라마"
+  ],
+  "forbid": [
+   "코미디",
+   "가족"
+  ]
+ },
+ {
+  "q": "한국 범죄 영화",
+  "relevant": [
+   "살인의 추억",
+   "올드보이",
+   "추격자",
+   "범죄도시",
+   "신세계",
+   "내부자들",
+   "베테랑",
+   "아저씨",
+   "황해"
+  ],
+  "genres": [
+   "범죄",
+   "스릴러",
+   "액션"
+  ],
+  "forbid": [
+   "애니메이션",
+   "가족"
+  ]
+ },
+ {
+  "q": "여운이 오래 남는 결말",
+  "relevant": [
+   "Eternal Sunshine of the Spotless Mind",
+   "Lost in Translation",
+   "The Truman Show",
+   "La La Land",
+   "Inception",
+   "Arrival",
+   "Call Me by Your Name",
+   "Before Sunrise"
+  ],
+  "genres": [
+   "드라마",
+   "로맨스",
+   "SF"
+  ],
+  "forbid": [
+   "코미디"
+  ]
+ },
+ {
+  "q": "주인공이 성장하는 청춘 영화",
+  "relevant": [
+   "Lady Bird",
+   "The Perks of Being a Wallflower",
+   "Boyhood",
+   "Moonlight",
+   "Sing Street",
+   "Dead Poets Society",
+   "Good Will Hunting",
+   "Call Me by Your Name"
+  ],
+  "genres": [
+   "드라마"
+  ],
+  "forbid": [
+   "공포",
+   "전쟁"
+  ]
+ },
+ {
+  "q": "스케일 큰 우주 SF 블록버스터",
+  "relevant": [
+   "Interstellar",
+   "Dune",
+   "Star Wars",
+   "Gravity",
+   "Avatar",
+   "Guardians of the Galaxy",
+   "The Martian",
+   "Dune: Part Two"
+  ],
+  "genres": [
+   "SF",
+   "모험"
+  ],
+  "forbid": [
+   "공포",
+   "로맨스"
+  ]
+ },
+ {
+  "q": "부모님이랑 같이 보기 좋은 영화",
+  "relevant": [
+   "Forrest Gump",
+   "The Intouchables",
+   "Intouchables",
+   "Green Book",
+   "Ode to My Father",
+   "국제시장",
+   "The Sound of Music",
+   "Coco",
+   "Up"
+  ],
+  "genres": [
+   "드라마",
+   "가족",
+   "코미디"
+  ],
+  "forbid": [
+   "공포",
+   "범죄"
+  ]
+ },
+ {
+  "q": "긴장감 넘치는 재난 영화",
+  "relevant": [
+   "Titanic",
+   "The Day After Tomorrow",
+   "2012",
+   "San Andreas",
+   "Twister",
+   "The Impossible",
+   "Deepwater Horizon",
+   "엑시트",
+   "부산행"
+  ],
+  "genres": [
+   "액션",
+   "스릴러",
+   "드라마"
+  ],
+  "forbid": [
+   "로맨스",
+   "코미디"
+  ]
+ },
+ {
+  "q": "프랑스 감성 로맨스",
+  "relevant": [
+   "Le Fabuleux Destin d'Amélie Poulain",
+   "Portrait de la jeune fille en feu",
+   "La Vie d'Adèle",
+   "Midnight in Paris",
+   "Before Sunset",
+   "Un homme et une femme",
+   "Les Parapluies de Cherbourg"
+  ],
+  "genres": [
+   "로맨스",
+   "드라마"
+  ],
+  "forbid": [
+   "공포",
+   "액션"
+  ]
+ }
 ]
