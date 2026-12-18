@@ -1,5 +1,5 @@
 """분위기 단어 사전. 검색어를 해석해서 (1) 임베딩에 넣을 영어 분위기 표현과
-(2) 장르 가산점/감점을 만든다.
+(2) 장르 가산점/감점, (3) LLM 분위기 설명·태그에 대한 가산점/감점을 만든다.
 
 왜 필요한가: 문장 하나를 통째로 임베딩하면 "혼자", "비" 같은 구체적인 단어가
 "잔잔한" 같은 분위기 단어보다 강하게 작용해서, '혼자 집에 있다가 습격당하는'
@@ -15,36 +15,53 @@ class Mood:
     expand: str = ""
     prefer: tuple[str, ...] = ()
     avoid: tuple[str, ...] = ()
+    hints: tuple[str, ...] = ()      # 영화 분위기 설명에 있으면 가산점 (어울리는 느낌)
+    conflicts: tuple[str, ...] = ()  # 있으면 감점 (정반대 느낌)
 
 
 CALM_AVOID = ("공포", "스릴러", "액션", "전쟁", "범죄")
+DARK = ("섬뜩", "잔혹", "폭력", "공포", "냉소", "불안", "충격")
 
 MOODS = [
     Mood(("잔잔", "차분", "조용", "힐링", "편안", "포근", "따뜻"),
          "calm, quiet, gentle, slow-paced, heartwarming, contemplative, slice of life",
-         ("드라마", "로맨스", "가족", "음악"), CALM_AVOID),
+         ("드라마", "로맨스", "가족", "음악"), CALM_AVOID,
+         ("잔잔", "차분", "느긋", "고요", "따뜻", "포근", "서정", "평온"),
+         DARK + ("긴장", "강렬", "숨 가쁜", "박진감")),
     Mood(("비 오는", "비오는", "우울", "쓸쓸", "외로", "센치", "울적"),
          "melancholic, rainy day, lonely, bittersweet, nostalgic, wistful",
-         ("드라마", "로맨스"), ("공포",)),
+         ("드라마", "로맨스"), ("공포",),
+         ("쓸쓸", "촉촉", "먹먹", "우울", "외로", "서정", "아련", "비 오는"),
+         ("섬뜩", "잔혹", "폭력", "공포")),
     Mood(("혼자",), "introspective, personal, solitude, self-reflection"),
     Mood(("감동", "눈물", "울고", "뭉클", "여운"),
          "moving, emotional, touching, tearjerker, lingering",
-         ("드라마", "가족"), ("공포",)),
+         ("드라마", "가족"), ("공포", "스릴러", "범죄", "액션"),
+         ("감동", "뭉클", "먹먹", "눈물", "따뜻", "애틋", "가슴 아픈", "울컥"),
+         DARK + ("소름",)),
     Mood(("웃긴", "웃으", "가벼운", "유쾌", "재밌", "코믹"),
          "funny, lighthearted, feel-good, comedy",
-         ("코미디", "애니메이션", "가족"), ("공포", "전쟁")),
+         ("코미디", "애니메이션", "가족"), ("공포", "전쟁"),
+         ("유쾌", "경쾌", "웃음", "코믹", "가벼운", "발랄", "유머"),
+         ("어두운", "무거운", "잔혹", "섬뜩", "비극")),
     Mood(("설레", "로맨틱", "사랑", "연애", "데이트"),
-         "romantic, love story, sweet, charming", ("로맨스",), ("공포", "전쟁")),
+         "romantic, love story, sweet, charming", ("로맨스",), ("공포", "전쟁"),
+         ("설레", "로맨틱", "달콤", "사랑스러", "풋풋"), ("잔혹", "섬뜩", "폭력")),
     Mood(("여행", "떠나고", "풍경"),
-         "travel, road trip, journey, scenic, wanderlust", ("모험", "드라마")),
+         "travel, road trip, journey, scenic, wanderlust", ("모험", "드라마"), (),
+         ("여행", "풍경", "자유", "모험", "탁 트인", "이국")),
     Mood(("몽환", "새벽", "신비", "꿈같"),
-         "dreamy, surreal, atmospheric, ethereal, night", ("판타지", "드라마", "로맨스")),
+         "dreamy, surreal, atmospheric, ethereal, night", ("판타지", "드라마", "로맨스"), (),
+         ("몽환", "신비", "환상", "꿈", "몽롱")),
     Mood(("무서", "무섭", "공포", "소름", "오싹"),
-         "scary, horror, creepy, terrifying", ("공포", "스릴러")),
+         "scary, horror, creepy, terrifying", ("공포", "스릴러"), (),
+         ("섬뜩", "공포", "오싹", "소름", "긴장"), ("유쾌", "귀여운", "포근")),
     Mood(("긴장", "스릴", "반전", "추리"),
-         "suspenseful, tense, twist ending, mystery", ("스릴러", "미스터리", "범죄")),
+         "suspenseful, tense, twist ending, mystery", ("스릴러", "미스터리", "범죄"), (),
+         ("긴장", "반전", "서스펜스", "소름", "미스터리", "치밀"), ("느긋", "잔잔")),
     Mood(("신나", "통쾌", "화끈", "액션"),
-         "exciting, thrilling, action-packed, adrenaline", ("액션", "모험")),
+         "exciting, thrilling, action-packed, adrenaline", ("액션", "모험"), (),
+         ("신나", "통쾌", "화끈", "짜릿", "박진감", "속도감"), ("잔잔", "느릿")),
 ]
 
 
@@ -54,6 +71,8 @@ class Interpretation:
     expand: list[str] = field(default_factory=list)
     prefer: set[str] = field(default_factory=set)
     avoid: set[str] = field(default_factory=set)
+    hints: set[str] = field(default_factory=set)
+    conflicts: set[str] = field(default_factory=set)
 
     def query_text(self, q: str) -> str:
         return q if not self.expand else f"{q}\nMood: {', '.join(self.expand)}"
@@ -69,13 +88,23 @@ def interpret(q: str) -> Interpretation:
                 it.expand.append(mood.expand)
             it.prefer.update(mood.prefer)
             it.avoid.update(mood.avoid)
+            it.hints.update(mood.hints)
+            it.conflicts.update(mood.conflicts)
     it.avoid -= it.prefer  # "무서운데 잔잔한" 처럼 겹치면 원하는 쪽을 살린다
+    it.conflicts -= it.hints
     return it
 
 
 POOL_SIZE = 100  # 재정렬 전에 벡터 검색으로 뽑는 후보 수
 PREFER_BONUS = 0.05
 AVOID_PENALTY = 0.15
+TAG_BONUS = 0.04    # LLM 분위기 설명이 검색어 분위기와 맞을 때
+TAG_PENALTY = 0.10  # 정반대 느낌일 때 (예: 감동을 찾는데 '냉소적인, 불안한')
+
+
+def mood_text(movie: dict) -> str:
+    """영화의 LLM 분위기 설명과 태그를 한 문자열로 (파이썬 색인과 브라우저 색인 모양이 달라서 둘 다 처리)."""
+    return movie.get("mood", "") + " " + " ".join(movie.get("mood_tags", []))
 
 
 def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
@@ -86,6 +115,11 @@ def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
             adj += PREFER_BONUS
         if genres & it.avoid:
             adj -= AVOID_PENALTY
+        text = mood_text(m)
+        if any(h in text for h in it.hints):
+            adj += TAG_BONUS
+        if any(c in text for c in it.conflicts):
+            adj -= TAG_PENALTY
         m["similarity"] = m["score"]
         m["score"] = round(m["score"] + adj, 4)
     return sorted(movies, key=lambda m: m["score"], reverse=True)
@@ -95,7 +129,10 @@ def lexicon() -> dict:
     """브라우저 검색이 같은 규칙을 쓰도록 JSON 으로 내보낸다."""
     return {
         "moods": [{"triggers": list(m.triggers), "expand": m.expand,
-                   "prefer": list(m.prefer), "avoid": list(m.avoid)} for m in MOODS],
+                   "prefer": list(m.prefer), "avoid": list(m.avoid),
+                   "hints": list(m.hints), "conflicts": list(m.conflicts)} for m in MOODS],
         "prefer_bonus": PREFER_BONUS,
         "avoid_penalty": AVOID_PENALTY,
+        "tag_bonus": TAG_BONUS,
+        "tag_penalty": TAG_PENALTY,
     }

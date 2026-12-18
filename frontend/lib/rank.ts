@@ -4,7 +4,14 @@
  */
 import type { Interpreted, Movie, SearchOptions } from "./types";
 
-export type MoodRule = { triggers: string[]; expand: string; prefer: string[]; avoid: string[] };
+export type MoodRule = {
+  triggers: string[];
+  expand: string;
+  prefer: string[];
+  avoid: string[];
+  hints?: string[];
+  conflicts?: string[];
+};
 
 export type IndexConfig = {
   model: string;
@@ -16,14 +23,18 @@ export type IndexConfig = {
   moods: MoodRule[];
   prefer_bonus: number;
   avoid_penalty: number;
+  tag_bonus?: number;
+  tag_penalty?: number;
 };
 
-export type Interpretation = Interpreted & { expand: string[] };
+export type Interpretation = Interpreted & { expand: string[]; hints: string[]; conflicts: string[] };
 
 export function interpret(q: string, moods: MoodRule[]): Interpretation {
-  const it: Interpretation = { matched: [], expand: [], prefer: [], avoid: [] };
+  const it: Interpretation = { matched: [], expand: [], prefer: [], avoid: [], hints: [], conflicts: [] };
   const prefer = new Set<string>();
   const avoid = new Set<string>();
+  const hints = new Set<string>();
+  const conflicts = new Set<string>();
   for (const mood of moods) {
     const hit = mood.triggers.find((t) => q.includes(t));
     if (!hit) continue;
@@ -31,8 +42,13 @@ export function interpret(q: string, moods: MoodRule[]): Interpretation {
     if (mood.expand) it.expand.push(mood.expand);
     mood.prefer.forEach((g) => prefer.add(g));
     mood.avoid.forEach((g) => avoid.add(g));
+    mood.hints?.forEach((h) => hints.add(h));
+    mood.conflicts?.forEach((c) => conflicts.add(c));
   }
   prefer.forEach((g) => avoid.delete(g)); // 겹치면 원하는 쪽을 살린다
+  hints.forEach((h) => conflicts.delete(h));
+  it.hints = [...hints];
+  it.conflicts = [...conflicts];
   it.prefer = [...prefer].sort();
   it.avoid = [...avoid].sort();
   return it;
@@ -81,6 +97,10 @@ export function rank(
     let score = sims[i];
     if (m.genres.some((g) => prefer.has(g))) score += cfg.prefer_bonus;
     if (m.genres.some((g) => avoid.has(g))) score -= cfg.avoid_penalty;
+    // LLM 이 쓴 분위기 설명·태그가 검색어 분위기와 맞는지
+    const text = `${m.mood ?? ""} ${(m.mood_tags ?? []).join(" ")}`;
+    if (it.hints.some((h) => text.includes(h))) score += cfg.tag_bonus ?? 0;
+    if (it.conflicts.some((c) => text.includes(c))) score -= cfg.tag_penalty ?? 0;
     score += cfg.rating_w * ((m.vote_average || 6.5) - 6.5) + cfg.pop_w * (m.popularity ?? 0);
     return { ...m, score };
   });
