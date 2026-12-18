@@ -5,12 +5,13 @@
  */
 import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
 
+import { Lexical } from "./lexical";
 import { interpret, queryText, rank, similar, similarities, type Extras, type IndexConfig } from "./rank";
 import type { MapPoint, Movie, SearchOptions } from "./types";
 
 env.allowLocalModels = false;
 
-type Index = { cfg: IndexConfig; movies: Omit<Movie, "score">[]; vectors: Int8Array; extras: Extras | null };
+type Index = { cfg: IndexConfig; movies: Omit<Movie, "score">[]; vectors: Int8Array; extras: Extras | null; lexical: Lexical };
 
 let ready: Promise<{ extractor: FeatureExtractionPipeline; index: Index }> | null = null;
 
@@ -26,7 +27,7 @@ async function loadIndex(base: string): Promise<Index> {
     // 슬라이더·지도용. 없으면 그 기능만 빠진다
     fetch(`${base}/index/extras.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
-  return { cfg, movies, vectors: new Int8Array(buf), extras };
+  return { cfg, movies, vectors: new Int8Array(buf), extras, lexical: new Lexical(movies) };
 }
 
 function init(base: string) {
@@ -108,11 +109,17 @@ self.onmessage = async (e: MessageEvent) => {
     if (req.type === "init") return;
     if (req.type === "search") {
       const q = req.q ?? "";
-      const it = interpret(q, index.cfg.moods);
+      const it = interpret(q, index.cfg.moods, index.cfg);
       const out = await extractor(`query: ${queryText(q, it)}`, { pooling: "mean", normalize: true });
       const sims = similarities(out.data as Float32Array, index.vectors, index.cfg.dim);
-      const results = rank(sims, index.movies, it, index.cfg, req.opts ?? { k: 12 }, index.extras);
-      post({ type: "result", id: req.id, data: { query: q, kind: "search", interpreted: { matched: it.matched, prefer: it.prefer, avoid: it.avoid }, results } });
+      const lex = index.lexical.scores(q);
+      const results = rank(sims, index.movies, it, index.cfg, req.opts ?? { k: 12 }, index.extras, lex);
+      // 직접 말한 장르는 사용자가 쓴 단어 그대로 ("뮤지컬"), 긴 단어 우선으로 겹치는 건 하나만
+      const genreWords = Object.keys(index.cfg.genre_words ?? {}).filter((w) => q.includes(w)).sort((a, b) => b.length - a.length);
+      const said = genreWords.filter((w, i) => !genreWords.slice(0, i).some((x) => x.includes(w)));
+      const matched = [...it.matched, ...said.filter((w) => !it.matched.includes(w))];
+      if (it.country) matched.push(it.country === "ja" ? "일본 영화" : "한국 영화");
+      post({ type: "result", id: req.id, data: { query: q, kind: "search", interpreted: { matched, prefer: it.prefer, avoid: it.avoid }, results } });
       return;
     }
     post({ type: "result", id: req.id, data: handle(req, extractor, index) });

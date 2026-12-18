@@ -68,7 +68,50 @@ MOODS = [
     Mood(("신나", "통쾌", "화끈", "액션"),
          "exciting, thrilling, action-packed, adrenaline", ("액션", "모험"), (),
          ("신나", "통쾌", "화끈", "짜릿", "박진감", "속도감"), ("잔잔", "느릿")),
+    # 소재: 분위기가 아니라 '무슨 이야기인지'. 영어 표현을 덧붙여 임베딩이 소재를 잡게 한다
+    Mood(("시간 여행", "시간여행", "타임머신", "과거로"), "time travel, time loop, past and future", (), (),
+         ("시간 여행", "시간여행", "타임머신", "과거로", "미래로", "시간을 되돌", "같은 날", "타임 루프")),
+    Mood(("좀비",), "zombie apocalypse, undead outbreak", ("공포",), (), ("좀비", "감염", "바이러스")),
+    Mood(("재난", "쓰나미", "지진", "대피"), "disaster movie, catastrophe, survival", ("액션", "스릴러"), (),
+         ("재난", "지진", "쓰나미", "해일", "폭풍", "화산", "대피", "침몰", "빙하", "종말")),
+    Mood(("우주", "행성", "우주선"), "outer space, astronaut, spaceship, galaxy", ("SF",), (),
+         ("우주", "행성", "우주선", "은하", "우주비행사")),
+    Mood(("인공지능", "로봇", "AI"), "artificial intelligence, robot, android", (), (),
+         ("인공지능", "로봇", "AI", "안드로이드", "기계")),
+    Mood(("법정", "재판", "변호사"), "courtroom drama, trial, lawyer", (), (), ("법정", "재판", "변호사", "배심원", "검사")),
+    Mood(("실화", "실제 이야기", "실존"), "based on a true story, biopic", (), (), ("실화", "실제", "실존")),
+    Mood(("복수",), "revenge, vengeance", (), (), ("복수", "응징", "원수")),
+    Mood(("사기", "사기꾼", "도둑", "털이", "강탈"), "con artist, heist, swindle, robbery", (), (),
+         ("사기", "도둑", "강도", "털", "작전", "속이")),
+    Mood(("생존", "고립", "조난", "무인도"), "survival, stranded, isolation", (), (),
+         ("생존", "고립", "조난", "무인도", "살아남", "홀로 남")),
+    Mood(("스포츠", "운동선수", "야구", "축구", "복싱", "농구"), "sports, athlete, competition, team", (), (),
+         ("스포츠", "선수", "경기", "야구", "축구", "복싱", "농구", "레이싱", "코치", "시합")),
+    Mood(("우정", "친구"), "friendship, buddies", (), (), ("우정", "친구")),
+    Mood(("성장", "청춘", "사춘기"), "coming of age, youth, growing up", ("드라마",), (),
+         ("성장", "청춘", "사춘기", "고등학생", "소년", "소녀", "십대")),
+    Mood(("가족",), "family, parents and children", ("가족", "드라마")),
+    Mood(("크리스마스", "연말", "산타"), "christmas, holiday season, winter", (), (), ("크리스마스", "산타", "성탄")),
 ]
+
+# 장르 이름을 직접 말하면("뮤지컬", "애니메이션") 분위기에서 나온 장르 추측보다 그걸 우선한다.
+# 예: "신나는 뮤지컬"의 '신나'는 액션을 떠올리게 하지만, 사용자가 원하는 건 뮤지컬이다.
+GENRE_WORDS = {
+    "애니": "애니메이션", "애니메이션": "애니메이션", "만화": "애니메이션",
+    "코미디": "코미디", "웃기": "코미디", "개그": "코미디",
+    "뮤지컬": "음악", "음악": "음악",
+    "공포": "공포", "호러": "공포",
+    "SF": "SF", "공상과학": "SF",
+    "로맨스": "로맨스", "멜로": "로맨스", "연애": "로맨스",
+    "액션": "액션", "범죄": "범죄", "스릴러": "스릴러", "전쟁": "전쟁", "판타지": "판타지",
+    "미스터리": "미스터리", "추리": "미스터리", "다큐": "다큐멘터리", "서부": "서부", "사극": "역사", "역사": "역사",
+}
+GENRE_BONUS = 0.08
+LEXICAL_W = 0.02  # 줄거리 키워드 매칭 점수(0~1)에 곱하는 값 (gyeol/lexical.py)
+
+# "일본 영화", "한국 영화": 원제의 글자로 나라를 짐작한다 (가나 → 일본, 한글 → 한국)
+COUNTRY_WORDS = {"일본": "ja", "한국": "ko"}
+COUNTRY_BONUS = 0.05
 
 
 # 화면에 "이렇게 이해했어요"로 보여줄 이름. 트리거는 어간("외로", "무서")이라 그대로 보이면 어색하다.
@@ -83,6 +126,15 @@ LABELS = {
     "몽환": "몽환", "새벽": "새벽", "신비": "신비로움", "꿈같": "꿈",
     "무서": "공포", "무섭": "공포", "공포": "공포", "소름": "소름", "오싹": "오싹함", "지리": "공포", "지릴": "공포", "지렸": "공포",
     "긴장": "긴장감", "스릴": "스릴", "반전": "반전", "추리": "추리", "쫄깃": "긴장감", "쫄리": "긴장감", "조마조마": "긴장감",
+    "시간 여행": "시간 여행", "시간여행": "시간 여행", "타임머신": "시간 여행", "과거로": "시간 여행",
+    "좀비": "좀비", "재난": "재난", "쓰나미": "재난", "지진": "재난", "대피": "재난",
+    "우주": "우주", "행성": "우주", "우주선": "우주", "인공지능": "인공지능", "로봇": "로봇", "AI": "인공지능",
+    "법정": "법정", "재판": "법정", "변호사": "법정", "실화": "실화", "실제 이야기": "실화", "실존": "실화",
+    "복수": "복수", "사기": "사기", "사기꾼": "사기", "도둑": "범죄 작전", "털이": "범죄 작전", "강탈": "범죄 작전",
+    "생존": "생존", "고립": "생존", "조난": "생존", "무인도": "생존",
+    "스포츠": "스포츠", "운동선수": "스포츠", "야구": "스포츠", "축구": "스포츠", "복싱": "스포츠", "농구": "스포츠",
+    "우정": "우정", "친구": "우정", "성장": "성장", "청춘": "청춘", "사춘기": "성장", "가족": "가족",
+    "크리스마스": "크리스마스", "연말": "연말", "산타": "크리스마스",
     "신나": "신남", "통쾌": "통쾌함", "화끈": "화끈함", "액션": "액션",
 }
 
@@ -95,6 +147,8 @@ class Interpretation:
     avoid: set[str] = field(default_factory=set)
     hints: set[str] = field(default_factory=set)
     conflicts: set[str] = field(default_factory=set)
+    genres: set[str] = field(default_factory=set)  # 검색어에 직접 나온 장르
+    country: str | None = None
 
     def query_text(self, q: str) -> str:
         return q if not self.expand else f"{q}\nMood: {', '.join(self.expand)}"
@@ -114,14 +168,28 @@ def interpret(q: str) -> Interpretation:
             it.avoid.update(mood.avoid)
             it.hints.update(mood.hints)
             it.conflicts.update(mood.conflicts)
+    for word, genre in GENRE_WORDS.items():
+        if word in q:
+            it.genres.add(genre)
+    it.country = next((c for w, c in COUNTRY_WORDS.items() if w in q), None)
+    if it.genres:
+        # 직접 말한 장르가 있으면 분위기에서 추측한 장르 가산점은 접고, 그 장르는 절대 감점하지 않는다
+        it.prefer = set()
+        it.avoid -= it.genres
     it.avoid -= it.prefer  # "무서운데 잔잔한" 처럼 겹치면 원하는 쪽을 살린다
     it.conflicts -= it.hints
     return it
 
 
-# 재정렬할 후보 수. 처음엔 유사도 상위 100편만 봤는데, 작은 임베딩 모델(e5-small)은
-# 유사도 차이가 아주 작아서(1위 0.91 ~ 100위 0.89) 진짜 정답이 1000위 밖에 있곤 했다.
-# 영화가 4,000편뿐이라 전부 재정렬해도 빠르다 (배포 색인 평가 Hit@10 0.64 -> 0.80).
+def movie_country(movie: dict) -> str | None:
+    t = movie.get("original_title", "")
+    if any("\u3040" <= ch <= "\u30ff" for ch in t):
+        return "ja"
+    if any("가" <= ch <= "힣" for ch in t):
+        return "ko"
+    return None
+
+
 POOL_SIZE = 5000
 PREFER_BONUS = 0.05
 AVOID_PENALTY = 0.15
@@ -131,8 +199,9 @@ TAG_PENALTY = 0.10  # 정반대 느낌일 때 (예: 감동을 찾는데 '냉소�
 
 
 def mood_text(movie: dict) -> str:
-    """영화의 LLM 분위기 설명과 태그를 한 문자열로 (파이썬 색인과 브라우저 색인 모양이 달라서 둘 다 처리)."""
-    return movie.get("mood", "") + " " + " ".join(movie.get("mood_tags", []))
+    """분위기·소재 단어를 찾을 글: LLM 분위기 설명 + 태그 + 줄거리.
+    줄거리까지 보는 이유: '재난', '좀비' 같은 소재는 분위기 설명보다 줄거리에 나온다."""
+    return f"{movie.get('mood', '')} {' '.join(movie.get('mood_tags', []))} {movie.get('overview', '')}"
 
 
 def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
@@ -143,6 +212,10 @@ def rerank(movies: list[dict], it: Interpretation) -> list[dict]:
             adj += PREFER_BONUS
         if genres & it.avoid:
             adj -= AVOID_PENALTY
+        if genres & it.genres:
+            adj += GENRE_BONUS
+        if it.country and movie_country(m) == it.country:
+            adj += COUNTRY_BONUS
         text = mood_text(m)
         adj += TAG_BONUS * min(sum(h in text for h in it.hints), TAG_MAX_HITS)
         if any(c in text for c in it.conflicts):
@@ -163,5 +236,10 @@ def lexicon() -> dict:
         "avoid_penalty": AVOID_PENALTY,
         "tag_bonus": TAG_BONUS,
         "tag_max_hits": TAG_MAX_HITS,
+        "genre_words": GENRE_WORDS,
+        "genre_bonus": GENRE_BONUS,
+        "lexical_w": LEXICAL_W,
+        "country_words": COUNTRY_WORDS,
+        "country_bonus": COUNTRY_BONUS,
         "tag_penalty": TAG_PENALTY,
     }

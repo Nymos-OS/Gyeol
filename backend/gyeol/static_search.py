@@ -13,7 +13,8 @@ from functools import lru_cache
 import numpy as np
 
 from .config import DATA_DIR, STATIC_DIR
-from .mood import POOL_SIZE, interpret, rerank
+from .lexical import Lexical
+from .mood import LEXICAL_W, POOL_SIZE, interpret, rerank
 
 MODEL_DIR = DATA_DIR / "browser-model"
 MODEL_FILES = {
@@ -63,6 +64,11 @@ def load_index():
     return cfg, movies, vectors.astype(np.float32) / 127
 
 
+@lru_cache
+def lexical() -> Lexical:
+    return Lexical(load_index()[1])
+
+
 def static_search(q: str, k: int = 10, year_from: int | None = None, year_to: int | None = None,
                   rating_w: float | None = None, pop_w: float | None = None, use_rules: bool = True) -> list[dict]:
     _, _, vectors = load_index()
@@ -78,6 +84,8 @@ def rank_sims(sims: np.ndarray, q: str, k: int = 10, year_from: int | None = Non
     rating_w = cfg["rating_w"] if rating_w is None else rating_w
     pop_w = cfg["pop_w"] if pop_w is None else pop_w
     it = interpret(q)
+    if use_rules and LEXICAL_W:
+        sims = sims + LEXICAL_W * np.array(lexical().scores(q), dtype=np.float64)
     years = np.array([int(m["year"] or 0) for m in movies])
     ok = np.ones(len(movies), bool)
     if year_from:

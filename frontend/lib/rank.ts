@@ -26,13 +26,20 @@ export type IndexConfig = {
   avoid_penalty: number;
   tag_bonus?: number;
   tag_max_hits?: number;
+  genre_words?: Record<string, string>;
+  genre_bonus?: number;
+  country_words?: Record<string, string>;
+  country_bonus?: number;
+  lexical_w?: number;
   tag_penalty?: number;
 };
 
-export type Interpretation = Interpreted & { expand: string[]; hints: string[]; conflicts: string[] };
+export type Interpretation = Interpreted & {
+  expand: string[]; hints: string[]; conflicts: string[]; genres: string[]; country: string | null;
+};
 
-export function interpret(q: string, moods: MoodRule[]): Interpretation {
-  const it: Interpretation = { matched: [], expand: [], prefer: [], avoid: [], hints: [], conflicts: [] };
+export function interpret(q: string, moods: MoodRule[], cfg?: Pick<IndexConfig, "genre_words" | "country_words">): Interpretation {
+  const it: Interpretation = { matched: [], expand: [], prefer: [], avoid: [], hints: [], conflicts: [], genres: [], country: null };
   const prefer = new Set<string>();
   const avoid = new Set<string>();
   const hints = new Set<string>();
@@ -48,6 +55,15 @@ export function interpret(q: string, moods: MoodRule[]): Interpretation {
     mood.hints?.forEach((h) => hints.add(h));
     mood.conflicts?.forEach((c) => conflicts.add(c));
   }
+  // 장르 이름을 직접 말하면("신나는 뮤지컬") 분위기에서 추측한 장르 가산점은 접고 그 장르를 우선한다
+  const genres = new Set<string>();
+  Object.entries(cfg?.genre_words ?? {}).forEach(([w, g]) => { if (q.includes(w)) genres.add(g); });
+  if (genres.size) {
+    prefer.clear();
+    genres.forEach((g) => avoid.delete(g));
+  }
+  it.genres = [...genres];
+  it.country = Object.entries(cfg?.country_words ?? {}).find(([w]) => q.includes(w))?.[1] ?? null;
   prefer.forEach((g) => avoid.delete(g)); // 겹치면 원하는 쪽을 살린다
   hints.forEach((h) => conflicts.delete(h));
   it.hints = [...hints];
@@ -55,6 +71,14 @@ export function interpret(q: string, moods: MoodRule[]): Interpretation {
   it.prefer = [...prefer].sort();
   it.avoid = [...avoid].sort();
   return it;
+}
+
+/** 원제의 글자로 나라 짐작: 가나 → 일본, 한글 → 한국 */
+export function movieCountry(m: { original_title?: string }): string | null {
+  const t = m.original_title ?? "";
+  if (/[\u3040-\u30ff]/.test(t)) return "ja";
+  if (/[가-힣]/.test(t)) return "ko";
+  return null;
 }
 
 export function queryText(q: string, it: Interpretation): string {
@@ -103,7 +127,13 @@ export function rank(
   cfg: IndexConfig,
   opts: SearchOptions,
   extras: Extras | null = null,
+  lexical: Float32Array | null = null,
 ): Movie[] {
+  // 0) 줄거리 키워드 매칭 점수를 유사도에 더한다 (하이브리드 검색)
+  if (lexical && cfg.lexical_w) {
+    const w = cfg.lexical_w;
+    sims = sims.map((s, i) => s + w * lexical[i]);
+  }
   // 1) 연도 조건을 통과한 영화 중 유사도 상위 pool 편 (지금은 pool 이 전체 편수보다 커서 전부)
   const idx: number[] = [];
   for (let i = 0; i < movies.length; i++) if (passesYear(movies[i], opts)) idx.push(i);
@@ -113,13 +143,16 @@ export function rank(
   // 2) 장르 가산점/감점 + 분위기 태그 + 평점·인지도 + 슬라이더
   const prefer = new Set(it.prefer);
   const avoid = new Set(it.avoid);
+  const genres = new Set(it.genres);
   const scored = pool.map((i) => {
     const m = movies[i];
     let score = sims[i];
     if (m.genres.some((g) => prefer.has(g))) score += cfg.prefer_bonus;
     if (m.genres.some((g) => avoid.has(g))) score -= cfg.avoid_penalty;
-    // LLM 이 쓴 분위기 설명·태그가 검색어 분위기와 맞는지 (맞는 단어가 여러 개면 더 많이, 예전 config 는 1개까지)
-    const text = `${m.mood ?? ""} ${(m.mood_tags ?? []).join(" ")}`;
+    if (m.genres.some((g) => genres.has(g))) score += cfg.genre_bonus ?? 0;
+    if (it.country && movieCountry(m) === it.country) score += cfg.country_bonus ?? 0;
+    // LLM 분위기 설명·태그·줄거리에 검색어 분위기·소재 단어가 있는지 (여러 개면 더 많이, 예전 config 는 1개까지)
+    const text = `${m.mood ?? ""} ${(m.mood_tags ?? []).join(" ")} ${m.overview ?? ""}`;
     const hits = it.hints.filter((h) => text.includes(h)).length;
     score += (cfg.tag_bonus ?? 0) * Math.min(hits, cfg.tag_max_hits ?? 1);
     if (it.conflicts.some((c) => text.includes(c))) score -= cfg.tag_penalty ?? 0;

@@ -5,6 +5,7 @@
  */
 import { readFileSync } from "fs";
 
+import { Lexical } from "../lib/lexical";
 import { interpret, movieVector, rank, similarities, type IndexConfig } from "../lib/rank";
 
 type Case = { q: string; seed: number; yearFrom: number | null; yearTo: number | null; ids: number[]; scores: number[] };
@@ -14,11 +15,12 @@ const movies = JSON.parse(readFileSync("public/index/movies.json", "utf8"));
 const vectors = new Int8Array(readFileSync("public/index/vectors.bin").buffer.slice(0));
 const cases: Case[] = JSON.parse(readFileSync(process.argv[2], "utf8"));
 
+const lexical = new Lexical(movies);
 let failed = 0;
 for (const c of cases) {
   const sims = similarities(movieVector(vectors, cfg.dim, c.seed), vectors, cfg.dim);
-  const it = interpret(c.q, cfg.moods);
-  const res = rank(sims, movies, it, cfg, { k: 10, yearFrom: c.yearFrom ?? undefined, yearTo: c.yearTo ?? undefined });
+  const it = interpret(c.q, cfg.moods, cfg);
+  const res = rank(sims, movies, it, cfg, { k: 10, yearFrom: c.yearFrom ?? undefined, yearTo: c.yearTo ?? undefined }, null, lexical.scores(c.q));
   const ids = res.map((m) => m.id);
   // 점수 차이가 아주 작은(부동소수점 오차 수준) 자리바꿈은 허용
   const same = ids.every((id, i) => id === c.ids[i] || Math.abs(res[i].score - c.scores[i]) < 1e-4);

@@ -471,11 +471,405 @@
     "화끈": "화끈함",
     "액션": "액션"
    }
+  },
+  {
+   "triggers": [
+    "시간 여행",
+    "시간여행",
+    "타임머신",
+    "과거로"
+   ],
+   "expand": "time travel, time loop, past and future",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "시간 여행",
+    "시간여행",
+    "타임머신",
+    "과거로",
+    "미래로",
+    "시간을 되돌",
+    "같은 날",
+    "타임 루프"
+   ],
+   "conflicts": [],
+   "labels": {
+    "시간 여행": "시간 여행",
+    "시간여행": "시간 여행",
+    "타임머신": "시간 여행",
+    "과거로": "시간 여행"
+   }
+  },
+  {
+   "triggers": [
+    "좀비"
+   ],
+   "expand": "zombie apocalypse, undead outbreak",
+   "prefer": [
+    "공포"
+   ],
+   "avoid": [],
+   "hints": [
+    "좀비",
+    "감염",
+    "바이러스"
+   ],
+   "conflicts": [],
+   "labels": {
+    "좀비": "좀비"
+   }
+  },
+  {
+   "triggers": [
+    "재난",
+    "쓰나미",
+    "지진",
+    "대피"
+   ],
+   "expand": "disaster movie, catastrophe, survival",
+   "prefer": [
+    "액션",
+    "스릴러"
+   ],
+   "avoid": [],
+   "hints": [
+    "재난",
+    "지진",
+    "쓰나미",
+    "해일",
+    "폭풍",
+    "화산",
+    "대피",
+    "침몰",
+    "빙하",
+    "종말"
+   ],
+   "conflicts": [],
+   "labels": {
+    "재난": "재난",
+    "쓰나미": "재난",
+    "지진": "재난",
+    "대피": "재난"
+   }
+  },
+  {
+   "triggers": [
+    "우주",
+    "행성",
+    "우주선"
+   ],
+   "expand": "outer space, astronaut, spaceship, galaxy",
+   "prefer": [
+    "SF"
+   ],
+   "avoid": [],
+   "hints": [
+    "우주",
+    "행성",
+    "우주선",
+    "은하",
+    "우주비행사"
+   ],
+   "conflicts": [],
+   "labels": {
+    "우주": "우주",
+    "행성": "우주",
+    "우주선": "우주"
+   }
+  },
+  {
+   "triggers": [
+    "인공지능",
+    "로봇",
+    "AI"
+   ],
+   "expand": "artificial intelligence, robot, android",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "인공지능",
+    "로봇",
+    "AI",
+    "안드로이드",
+    "기계"
+   ],
+   "conflicts": [],
+   "labels": {
+    "인공지능": "인공지능",
+    "로봇": "로봇",
+    "AI": "인공지능"
+   }
+  },
+  {
+   "triggers": [
+    "법정",
+    "재판",
+    "변호사"
+   ],
+   "expand": "courtroom drama, trial, lawyer",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "법정",
+    "재판",
+    "변호사",
+    "배심원",
+    "검사"
+   ],
+   "conflicts": [],
+   "labels": {
+    "법정": "법정",
+    "재판": "법정",
+    "변호사": "법정"
+   }
+  },
+  {
+   "triggers": [
+    "실화",
+    "실제 이야기",
+    "실존"
+   ],
+   "expand": "based on a true story, biopic",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "실화",
+    "실제",
+    "실존"
+   ],
+   "conflicts": [],
+   "labels": {
+    "실화": "실화",
+    "실제 이야기": "실화",
+    "실존": "실화"
+   }
+  },
+  {
+   "triggers": [
+    "복수"
+   ],
+   "expand": "revenge, vengeance",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "복수",
+    "응징",
+    "원수"
+   ],
+   "conflicts": [],
+   "labels": {
+    "복수": "복수"
+   }
+  },
+  {
+   "triggers": [
+    "사기",
+    "사기꾼",
+    "도둑",
+    "털이",
+    "강탈"
+   ],
+   "expand": "con artist, heist, swindle, robbery",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "사기",
+    "도둑",
+    "강도",
+    "털",
+    "작전",
+    "속이"
+   ],
+   "conflicts": [],
+   "labels": {
+    "사기": "사기",
+    "사기꾼": "사기",
+    "도둑": "범죄 작전",
+    "털이": "범죄 작전",
+    "강탈": "범죄 작전"
+   }
+  },
+  {
+   "triggers": [
+    "생존",
+    "고립",
+    "조난",
+    "무인도"
+   ],
+   "expand": "survival, stranded, isolation",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "생존",
+    "고립",
+    "조난",
+    "무인도",
+    "살아남",
+    "홀로 남"
+   ],
+   "conflicts": [],
+   "labels": {
+    "생존": "생존",
+    "고립": "생존",
+    "조난": "생존",
+    "무인도": "생존"
+   }
+  },
+  {
+   "triggers": [
+    "스포츠",
+    "운동선수",
+    "야구",
+    "축구",
+    "복싱",
+    "농구"
+   ],
+   "expand": "sports, athlete, competition, team",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "스포츠",
+    "선수",
+    "경기",
+    "야구",
+    "축구",
+    "복싱",
+    "농구",
+    "레이싱",
+    "코치",
+    "시합"
+   ],
+   "conflicts": [],
+   "labels": {
+    "스포츠": "스포츠",
+    "운동선수": "스포츠",
+    "야구": "스포츠",
+    "축구": "스포츠",
+    "복싱": "스포츠",
+    "농구": "스포츠"
+   }
+  },
+  {
+   "triggers": [
+    "우정",
+    "친구"
+   ],
+   "expand": "friendship, buddies",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "우정",
+    "친구"
+   ],
+   "conflicts": [],
+   "labels": {
+    "우정": "우정",
+    "친구": "우정"
+   }
+  },
+  {
+   "triggers": [
+    "성장",
+    "청춘",
+    "사춘기"
+   ],
+   "expand": "coming of age, youth, growing up",
+   "prefer": [
+    "드라마"
+   ],
+   "avoid": [],
+   "hints": [
+    "성장",
+    "청춘",
+    "사춘기",
+    "고등학생",
+    "소년",
+    "소녀",
+    "십대"
+   ],
+   "conflicts": [],
+   "labels": {
+    "성장": "성장",
+    "청춘": "청춘",
+    "사춘기": "성장"
+   }
+  },
+  {
+   "triggers": [
+    "가족"
+   ],
+   "expand": "family, parents and children",
+   "prefer": [
+    "가족",
+    "드라마"
+   ],
+   "avoid": [],
+   "hints": [],
+   "conflicts": [],
+   "labels": {
+    "가족": "가족"
+   }
+  },
+  {
+   "triggers": [
+    "크리스마스",
+    "연말",
+    "산타"
+   ],
+   "expand": "christmas, holiday season, winter",
+   "prefer": [],
+   "avoid": [],
+   "hints": [
+    "크리스마스",
+    "산타",
+    "성탄"
+   ],
+   "conflicts": [],
+   "labels": {
+    "크리스마스": "크리스마스",
+    "연말": "연말",
+    "산타": "크리스마스"
+   }
   }
  ],
  "prefer_bonus": 0.05,
  "avoid_penalty": 0.15,
  "tag_bonus": 0.03,
  "tag_max_hits": 2,
+ "genre_words": {
+  "애니": "애니메이션",
+  "애니메이션": "애니메이션",
+  "만화": "애니메이션",
+  "코미디": "코미디",
+  "웃기": "코미디",
+  "개그": "코미디",
+  "뮤지컬": "음악",
+  "음악": "음악",
+  "공포": "공포",
+  "호러": "공포",
+  "SF": "SF",
+  "공상과학": "SF",
+  "로맨스": "로맨스",
+  "멜로": "로맨스",
+  "연애": "로맨스",
+  "액션": "액션",
+  "범죄": "범죄",
+  "스릴러": "스릴러",
+  "전쟁": "전쟁",
+  "판타지": "판타지",
+  "미스터리": "미스터리",
+  "추리": "미스터리",
+  "다큐": "다큐멘터리",
+  "서부": "서부",
+  "사극": "역사",
+  "역사": "역사"
+ },
+ "genre_bonus": 0.08,
+ "lexical_w": 0.02,
+ "country_words": {
+  "일본": "ja",
+  "한국": "ko"
+ },
+ "country_bonus": 0.05,
  "tag_penalty": 0.1
 }
