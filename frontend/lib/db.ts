@@ -4,7 +4,9 @@
  */
 import { neon } from "@neondatabase/serverless";
 
-const URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+// 연결 이름(접두어)을 붙여 연결해도 찾도록 STORAGE_ 도 본다
+const URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL
+  ?? process.env.STORAGE_DATABASE_URL ?? process.env.STORAGE_POSTGRES_URL;
 export const dbReady = Boolean(URL);
 export const sql = URL ? neon(URL) : null;
 
