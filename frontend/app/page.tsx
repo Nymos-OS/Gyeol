@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
+import { track } from "../lib/track";
 import { explore, getMovie, mode, search, similarTo, warmUp, type TitleHit } from "../lib/searchClient";
 import type { Movie, SearchOptions, SearchResponse } from "../lib/types";
 import MoodMap from "./components/MoodMap";
@@ -67,6 +68,7 @@ export default function Home() {
       ? `?q=${encodeURIComponent(req.q)}`
       : `?${req.ids.length > 1 ? "mix" : "like"}=${req.ids.join(",")}`;
     window.history.replaceState(null, "", url);
+    track(req.kind, req.kind === "search" ? req.q : req.ids.join(","));
     try {
       const opts = options(eraIndex, t);
       setData(req.kind === "search" ? await search(req.q, opts) : await similarTo(req.ids, opts));
@@ -88,6 +90,7 @@ export default function Home() {
 
   // 공유한 링크로 들어오면 바로 보여준다: ?q= 검색, ?like= 비슷한 영화, ?mix= 섞기
   useEffect(() => {
+    track("visit");
     const p = new URLSearchParams(window.location.search);
     const ids = (p.get("like") ?? p.get("mix") ?? "").split(",").map(Number).filter(Boolean);
     if (p.get("q")) run(p.get("q")!);

@@ -2,8 +2,7 @@
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export default {
-  // 서버 없이 정적 파일만으로 배포한다 (Vercel, GitHub Pages 어디든)
-  output: "export",
+  // 화면은 전부 미리 만든 정적 페이지다. 서버 쪽 코드는 방문 기록 API(app/api)뿐이라 Vercel 무료 플랜으로 충분하다.
   basePath,
   images: { unoptimized: true },
   webpack: (config) => {
