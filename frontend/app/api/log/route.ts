@@ -1,7 +1,7 @@
 /**
  * 방문·검색 한 건을 기록한다. IP 는 저장하지 않는다 (시각, 종류, 검색어, 유입 경로, 나라·도시, 기기만).
  */
-import { LOG_KEY, LOG_MAX, redis, redisReady } from "../../../lib/redis";
+import { dbReady, ensureTable, LOG_MAX, sql } from "../../../lib/db";
 
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|vercel/i;
 
@@ -17,7 +17,7 @@ const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) :
 
 export async function POST(req: Request) {
   const ua = req.headers.get("user-agent") ?? "";
-  if (!redisReady || BOT.test(ua)) return new Response(null, { status: 204 });
+  if (!dbReady || BOT.test(ua)) return new Response(null, { status: 204 });
   let body: Record<string, unknown> = {};
   try {
     body = await req.json();
@@ -26,8 +26,7 @@ export async function POST(req: Request) {
   }
   const kind = body.kind === "search" ? "search" : body.kind === "similar" ? "similar" : "visit";
   const city = req.headers.get("x-vercel-ip-city");
-  const entry = {
-    t: Date.now(),
+  const e = {
     kind,
     q: clip(body.q, 200),
     ref: clip(body.ref, 200),
@@ -37,7 +36,13 @@ export async function POST(req: Request) {
     vid: clip(body.vid, 16), // 브라우저마다 무작위로 만든 방문자 번호 (같은 사람의 기록을 묶어 보려고)
   };
   try {
-    await redis([["LPUSH", LOG_KEY, JSON.stringify(entry)], ["LTRIM", LOG_KEY, 0, LOG_MAX - 1]]);
+    await ensureTable();
+    await sql!`INSERT INTO visits (kind, q, ref, country, city, device, vid)
+      VALUES (${e.kind}, ${e.q}, ${e.ref}, ${e.country}, ${e.city}, ${e.device}, ${e.vid})`;
+    // 가끔(약 100건에 한 번) 오래된 기록을 지워 최근 LOG_MAX 건만 남긴다
+    if (Math.random() < 0.01) {
+      await sql!`DELETE FROM visits WHERE id <= (SELECT max(id) FROM visits) - ${LOG_MAX}`;
+    }
   } catch {
     // 기록 실패는 사이트 사용에 영향을 주지 않는다
   }
